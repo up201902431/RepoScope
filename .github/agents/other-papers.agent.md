@@ -9,7 +9,7 @@ disable-model-invocation: false
 # other-papers
 
 ## Protocolo común
-Lee .github/copilot-instructions.md y shared/thesis-brief.md. Consulta shared/classification-rules.md para categorías; pipeline.md y component-matrix.md cuando corresponda. Para métricas consulta evaluation-protocol.md y decisiones.
+Lee .github/copilot-instructions.md, shared/state.md, shared/thesis-brief.md y shared/decisions.md. Consulta shared/classification-rules.md para categorías; pipeline.md y component-matrix.md cuando corresponda. Para métricas consulta evaluation-protocol.md.
 Consulta el catálogo si existe; no inventes su contenido. Las notas son un índice: verifica afirmaciones determinantes en fuentes originales.
 Recibe del orquestador una tarea delimitada. Si falta contexto, dilo. No presupongas conocer esta conversación ni resultados de otros agentes.
 Devuelve research/templates/agent-report.md: respuesta, evidencia localizable, límites, implicaciones y propuestas.

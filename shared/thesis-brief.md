@@ -5,13 +5,15 @@
 
 ## Núcleo previo
 RepoScope es el baseline principal previamente decidido. El usuario informa que reprodujo resultados; falta enlazar evidencia local, commit y comandos.
-Comparación central: RepoScope original frente a RepoScope + módulo documental, manteniendo tareas, modelo, parámetros y APIs recuperadas.
-Métricas previstas: Pass@1 y API Precision/Recall/F1. Definiciones operativas incompletas.
+CodeWizard es el nombre de trabajo del sistema principal; RepoScope permanece como baseline.
+Comparación central: RepoScope original frente al sistema con módulo documental, manteniendo tareas, modelo, parámetros y APIs recuperadas.
+RQ1: generación funcional de una función individual por tarea, medida con Pass@1; la generación repository-level de varios archivos queda fuera de la tarea central. RQ2: reutilización/alineación de APIs; A3-RepoEval P/R/F1, DevEval Recall@k y RepoExec DIR son las métricas/benchmarks propuestos, sin equivalencia asumida. Definiciones operativas incompletas.
 
-## Intención actual ampliada del usuario
-Seleccionar proyectos de CoderEval, DevEval y RepoExec; aprovechar documentación humana y generar documentación donde sea escasa. Estudiar arquitectura y cambios/versiones. Explorar RepoMind además de RepoScope.
-Esta es la dirección candidata, no una aprobación de ejecutar todos los benchmarks ni integrar todas las herramientas.
-Consulta pipeline.md y component-matrix.md.
+## Alcance aprobado para preparar el pipeline
+Clasificar proyectos por documentación inexistente, parcial/incompleta o completa: generar documentación para el primer grupo, completar solo tipos faltantes en el segundo y reutilizar la existente en el tercero. Mantener documentación y asociaciones organizadas por proyecto y tipo.
+Si la documentación se genera con IA, el mismo sistema debe generar también la asociación explícita con el código; no se combinará un generador con otra herramienta/IA de asociación. RepoDocsAgent es el ejemplo aprobado de este patrón. Para documentación preexistente/humana, se pueden evaluar herramientas de asociación independientes.
+Los candidatos se organizan por tipo de artefacto y lenguaje/ingestión reportados en `component-matrix.md`; esto no aprueba integrar todos los componentes ni confirma sus capacidades publicadas.
+Filtrado por requisito, documentos compartidos por varias APIs y trazabilidad temporal son opciones/problemas pendientes, no pasos obligatorios. Consulta `pipeline.md` y `component-matrix.md`.
 
 ## Aporte a delimitar
 Enlace explícito y selección de documentos por requisito sobre APIs recuperadas. Usar un generador de otro trabajo no convierte esa generación en contribución original.
@@ -24,4 +26,4 @@ La lista previa de 39 proyectos de RQ1 de RepoScope no está validada contra pro
 ACK es nombre informal sin definición aprobada; no atribuir estándar ni expansión.
 
 ## Pendiente
-Subconjuntos y lenguajes finales, requisitos disponibles por benchmark, identidad de APIs, documentos permitidos, criterio de escasez, uso real de historia, presupuesto y RQs definitivas. Idioma final de tesis por confirmar.
+Subconjuntos y lenguajes finales, requisitos disponibles por benchmark, identidad de APIs, documentos permitidos, criterio de escasez, selección de documentos, uso real de historia, presupuesto y definiciones operativas de RQs/métricas. Aclarar calendario y nombre final de CodeWizard. Idioma final de tesis por confirmar.

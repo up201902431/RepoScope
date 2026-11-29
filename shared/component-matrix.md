@@ -1,6 +1,6 @@
 # Matriz de componentes candidatos
 
-Estado: síntesis de conversación y fuentes indicadas; no verificación de ejecución ni soporte actual de repositorios. Confirmar artefactos y versiones antes de seleccionar.
+Estado: taxonomía y candidatos para planificación aprobados por el usuario; no verificación de ejecución ni selección de integraciones. Los lenguajes y capacidades reportados en la matriz aportada deben cotejarse en las fuentes originales.
 
 | Componente | Papel | No confundir con | Fuente para verificar |
 |---|---|---|---|
@@ -17,6 +17,34 @@ Estado: síntesis de conversación y fuentes indicadas; no verificación de ejec
 | ArtifactSync | Impacto de cambios y mantenimiento de consistencia entre artefactos | Generador inicial equivalente a RepoDocsAgent | ArtifactSync 2 y 6 |
 | RepoAgent / DeepWiki-Open | Alternativas documentales opcionales | Dependencias seleccionadas | Fuentes originales por revisar |
 | ARTEMIS | Papel exacto pendiente de lectura del material | Clasificación automática por nombre | Paper original disponible |
+
+## Inventario documental del plan aportado
+
+La clasificación siguiente refleja las alternativas organizadas por el usuario. No convierte cada herramienta en requisito ni valida por sí sola el lenguaje, repositorio o artefacto indicado.
+
+| Tipo de salida | Candidatos indicados | Estado/uso en la tesis |
+|---|---|---|
+| Técnica: API-Doc, File-Doc y Module-Doc | RepoDocsAgent (RepoMind); RepoAgent, CodeDocAgent, HMCS, Agent4cs, CodeWiki | RepoDocsAgent sigue como opción por API; CodeDoc es alternativa a evaluar. Cobertura por herramienta/tipo y lenguajes por verificar |
+| Docstrings / Javadoc / documentación de función, método o clase | DocAgent; CodeDoc; Automated and Context-Aware Code Documentation | Comparadores por granularidad; no equivalen a documentación documental/requisito independiente |
+| Funcional: features, épicas, user stories y enlaces a código | RepoSummary, FeatX, HGEN | Candidatos funcionales; validar si la salida sirve al objetivo de generación y su procedencia |
+| Resúmenes jerárquicos | Agent4cs; HMCS; Hierarchical Repository-Level Code Summarization | Alternativas de agregación por niveles, no un único componente equivalente |
+| Holística / arquitectura | CodeWiki; RepoXray; LEDGE | Distinguir documentación, modelo/estructura y análisis; comprobar formatos e ingestión |
+| README / onboarding | RMGenie | Candidato distinto de documentación técnica por API |
+| Seguridad | RepoXray | Línea de salida específica, no sustituye el generador funcional |
+| Cambios entre versiones | ChangeWiki; ArtifactSync | Opción temporal separada del flujo mínimo; generación de resúmenes y mantenimiento de consistencia son tareas distintas |
+
+La tabla de planificación agrupa varias herramientas por Python, Java, ambos o lenguaje no declarado. Mantener esas etiquetas como reportadas por el usuario hasta verificarlas en fichas/papers; la disponibilidad de código tampoco prueba que se haya ejecutado.
+
+## Regla de selección para documentación generada por IA
+
+Para documentos generados por IA, el sistema elegido debe producir también el vínculo explícito con la entidad de código. No se combinará un generador documental con una herramienta/IA separada para recuperar asociaciones de su salida. RepoDocsAgent es el ejemplo de referencia, no prueba automática de que cualquier otra salida cumpla el criterio.
+
+Esta regla no excluye asociadores independientes para documentación preexistente o humana. En la matriz, distinguir para cada candidato:
+- genera documentación;
+- emite enlaces/procedencia documento-código dentro del mismo sistema;
+- unidad enlazada (API, archivo, módulo, feature u otra);
+- asociación directa, transitiva o solo procedencia estructural;
+- cobertura y lenguaje efectivamente demostrados.
 
 ## Hechos relevantes y límites de la evidencia
 TransArC: representación de componentes, interfaces y firmas; implementación descrita para UML/PCM y Java/Bash. No asumir que un Mermaid generado sirve como entrada.
