@@ -1,0 +1,1782 @@
+Source PDF: research/papers/pdf/Documentation Generation/java/funcional/repoSummary.pdf
+Physical pages: 22
+Extraction: embedded PDF text via PyMuPDF; this is not OCR.
+
+
+--- Physical page 1 ---
+
+RepoSummary: Feature-Oriented Summarization and
+Documentation Generation for Code Repositories
+YIFENG ZHU, Peking University, China
+XIANLIN ZHAO, Peking University, China
+XUTIAN LI, Peking University, China
+YANZHEN ZOU, Peking University, China
+HAIZHUO YUAN, Peking University, China
+YUE WANG, Peking University, China
+BING XIE, Peking University, China
+Repository summarization is a crucial research question in development and maintenance for software
+engineering. Existing repository summarization techniques primarily focus on summarizing code according
+to the directory tree, which is insufficient for tracing high-level features to the methods that collaboratively
+implement them. To address these limitations, we propose RepoSummary, a feature-oriented code repository
+summarization approach that simultaneously generates repository documentation automatically. Furthermore,
+it establishes more accurate traceability links from functional features to the corresponding code elements,
+enabling developers to rapidly locate relevant methods and files during code comprehension and maintenance.
+Comprehensive experiments against the state-of-the-art baseline (HGEN) demonstrate that RepoSummary
+achieves higher feature coverage and more accurate traceability. On average, it increases the rate of completely
+covered features in manual documentation from 61.2% to 71.1%, improves file-level traceability recall from
+29.9% to 53.0%, and generates documentation that is more conceptually consistent, easier to understand, and
+better formatted than that produced by existing approaches.
+CCS Concepts: • Software and its engineering →Software creation and management; Software
+functional properties; • Computing methodologies →Artificial intelligence.
+Additional Key Words and Phrases: Code Summarization, Repository summarization, Documentation Genera-
+tion
+ACM Reference Format:
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Haizhuo Yuan, Yue Wang, and Bing Xie. 2025. RepoSummary:
+Feature-Oriented Summarization and Documentation Generation for Code Repositories. In Proceedings of
+Make sure to enter the correct conference title from your rights confirmation email (Conference acronym ’XX).
+ACM, New York, NY, USA, 22 pages. https://doi.org/XXXXXXX.XXXXXXX
+Authors’ Contact Information: Yifeng Zhu, 2501112121@stu.pku.edu.cn, Peking University, Beijing, China; Xianlin Zhao,
+zhaoxianlin@pku.edu.cn, Peking University, Beijing, China; Xutian Li, xtli25@stu.pku.edu.cn, Peking University, Beijing,
+China; Yanzhen Zou, zouyz@pku.edu.cn, Peking University, Beijing, China; Haizhuo Yuan, yuanhz@stu.pku.edu.cn, Peking
+University, Beijing, China; Yue Wang, wangyue0502@pku.edu.cn, Peking University, Beijing, China; Bing Xie, xiebing@
+pku.edu.cn, Peking University, Beijing, China.
+Permission to make digital or hard copies of all or part of this work for personal or classroom use is granted without fee
+provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the
+full citation on the first page. Copyrights for components of this work owned by others than the author(s) must be honored.
+Abstracting with credit is permitted. To copy otherwise, or republish, to post on servers or to redistribute to lists, requires
+prior specific permission and/or a fee. Request permissions from permissions@acm.org.
+Conference acronym ’XX, Woodstock, NY
+© 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 978-1-4503-XXXX-X/2018/06
+https://doi.org/XXXXXXX.XXXXXXX
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+arXiv:2510.11039v1  [cs.SE]  13 Oct 2025
+
+--- Physical page 2 ---
+
+2
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+…
+…
+Module 
+Level
+edu.ncsu.csc.itrust.action
+Feature 
+Level
+(6)
+(45)
+ReportAdverseEventAction.java
+This module contains various action classes 
+that facilitate the management and retrieval of 
+patient 
+information, 
+healthcare 
+provider 
+interactions, 
+prescription 
+handling, 
+health 
+records editing, adverse event reporting, and 
+remote monitoring within the iTrust system.
+…
+Code Repository
+iTrust
+Code Repository
+iTrust
+File 
+Level
+(7)
+Adverse Event and 
+Risk Management
+Patient and Personnel 
+Information Management
+(4)
+…
+SendMessageAction.java
+Manage adverse event reports: 
+As a healthcare provider, I want to 
+efficiently manage adverse event 
+reports related to patients...
+(47)
+…
+(1)
+T h e class facilitates the reporting 
+and management of adverse events 
+related to patient prescriptions...
+ReportAdverseEventAction.java
+ViewMyMessagesAction.java
+(1)
+(2)
+The class facilitates the 
+sending 
+of 
+messages 
+within the iTrust system...
+The class facilitates the 
+sending 
+of 
+messages 
+within the iTrust system...
+SendMessageAction.java
+The class facilitates the 
+retrieval and management 
+of messages for a logged-in 
+user in the iTrust system...
+ViewMyMessagesAction.java
+The class facilitates the 
+retrieval and management 
+of messages for a logged-in 
+user in the iTrust system...
+The class provides methods 
+for accessing message data 
+in a database...
+edu.ncsu.csc.itrust.dao.mysql
+.MessageDAO.java
+File 
+Level
+(1)
+getAllMyMessagesNameAscending
+(16)
+getAllMyMessagesNameAscending
+…
+Method 
+Level
+…
+(5)
+validateAndCreateFilter
+…
+(7)
+…
+(2)
+Method 
+Level
+Retrieve patients: As a healthcare 
+provider, I want to...
+Retrieve all my messages: As 
+a logged-in user, I want to...
+T h e class facilitates the reporting 
+and management of adverse events 
+related to patient prescriptions...
+(5)
+…
+(1)
+getMessagesFromTimeAscending
+Fig. 1. Differences between traditional and feature-oriented repository summarization.
+1
+Introduction
+With the continuous expansion of software systems, the growing functional complexity and increas-
+ing module coupling in software repositories have made code comprehension and maintenance
+progressively more challenging [49, 50]. In this context, developers often devote considerable effort
+to understanding repositories, where high-quality documentation plays a critical role in reducing
+the time required for code comprehension [6]. However, it is time-consuming and labor-intensive
+for developers to write software documentation manually [28, 54]. As a result, how to automatically
+summarize code at the repository-level and generate software documentation has become an
+important research question in the field of software engineering.
+Considering the complexity of repository code, researchers have leveraged Large Language
+Models (LLMs) to enable repository-level code comprehension, opening up new frontiers in software
+development and maintenance. These research works can generate documentation for entire
+repositories with LLMs through carefully designed prompts and context retrieval strategies [7, 8, 26,
+27, 51]. Typically, RepoAgent [26] can automatically generate functionality descriptions, parameter
+descriptions, and usage examples for code methods. HMCS [39] can generate summaries for each
+file code and then produce a module summary based on these file code summaries. HGEN [7],
+one of the state-of-the-art approaches, can not only generate hierarchical documentation, but also
+generate traceability links that connect it to repository code.
+Although these research works have achieved promising performance, they still exhibit some
+notable limitations, particularly for new developers unfamiliar with software projects. When a
+project’s file structure is disorganized and its modules are bloated, existing repository summarization
+approaches perform poorly and fail to help developers understand program functionalities, modules,
+and overall architecture. As shown in Fig. 1, the module edu.ncsu.csc.itrust.action in iTrust
+repository contains 45 files, approximately one third of the files in the repository. The summary
+generated by HMCS [39] of the action module degenerates into a near-enumeration of project-wide
+functionalities, overlooking many functional details and obscuring the mapping between files and
+functional features. Consequently, its generated repository summarization lacks a well-structured
+architectural and functional perspective.
+It is essential for developers to quickly grasp the overall architecture and core functionalities
+from the perspective of functional features, rather than reading through individual code files one
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 3 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+3
+by one. This approach aligns better with the actual workflow and mindset of developers [7, 34].
+Besides, in practice, a file may contain a lot of methods implementing different functional features.
+A single functional feature often spans multiple methods across several files [11]. In order to help
+developers locate related methods or files rapidly according to their development requirements,
+there is a need to build accurate mapping relationships between functional features and
+code methods in order to reduce the onboarding cost for new developers [35].
+To address the preceding challenges, we propose RepoSummary, a feature-oriented code
+repository summarization approach that simultaneously generates repository documentation
+automatically. For a large-scale code repository, we first generate two adjacency matrices based on
+the code dependency relationships at the file-level and the method-level. Secondly, we summarize
+each method using its code and dependencies, and summarize each file using all its method
+summaries. Based on this, we calculate two semantic similarity matrices at the file-level and
+the method-level. Thirdly, we perform file-level clustering and method-level clustering based on
+the adjacency matrices and semantic similarity matrices. Each cluster of methods is a candidate
+functional feature. Finally, we employ LLM to generate functional descriptions for each cluster,
+while simultaneously preserving the traceability links between functional features and multiple
+methods that collaboratively implement them throughout this process. All the results are used to
+generate a systematic repository documentation.
+To evaluate our approach, we conduct experiments on 3 repositories and 26 commits selected
+from a real development environment. These repositories are all Java projects, which contain
+manually-written features and traceability links between code and these features. Our experimental
+results indicate that: (1) Compared with the SOTA approach, RepoSummary increases the complete
+coverage rate of features in manual documentation from 61.2% to 71.1% on average. (2) Repo-
+Summary enables code-functionality traceability. Compared to the baseline approach, the recall
+of the file traceability link improves from 29.9% to 53.0%. (3) Compared with other approaches,
+RepoSummary is able to generate easy-to-understand, concept-consistent, and well-formatted
+software documentation.
+To summarise, this paper makes the following main contributions:
+• We propose RepoSummary, a feature-oriented code repository summarization approach that
+simultaneously generates repository documentation automatically.
+• Our approach establishes more accurate traceability links from functional features to the
+corresponding code elements, enabling developers to rapidly locate relevant methods and
+files during code comprehension and maintenance.
+• We conduct a comprehensive evaluation on open-source datasets. The results demonstrate
+that the documentation generated by our approach captures a larger number of functional
+features compared to manual documentation and provides more precise traceability links.
+The rest of the paper is organized as follows. Section 2 introduces the related work. Section 3
+introduces our proposed approach. Section 4 explains our experimental setup. Section 5 presents
+the experimental results. Section 6 shows the discussion. Finally, Section 7 concludes this paper.
+2
+Related Work
+In this section, we describe the related work, including (1) Code summarization and repository
+summarization. (2) Automated repository documentation generation.
+2.1
+Code Summarization and Repository Summarization
+Automated code summarization has become an important research direction in the field of software
+engineering. The main methodologies have evolved from early template-based approaches [36, 37],
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 4 ---
+
+4
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+information retrieval (IR)-based approaches [31, 48], to deep learning (DL)-based approaches [2, 3,
+9, 15–17, 19, 21, 23, 25, 40, 44, 47, 52]. These approaches primarily focus on method-level code [16],
+generating fine-grained, low-level explanations for code methods.
+With the advent of LLMs, automatic code summarization has achieved further breakthroughs.
+While some researchers explored using LLMs to generate method-level code summarization [13,
+18, 24, 38], more and more researchers are increasingly exploring LLM applications on higher-level
+code units, such as module-level code summarization and repository-level code summarization.
+Specifically, Sun et al. [39] conduct a study on how to use LLMs for commenting on higher-level
+code units. For module-level code, they explore generating summaries hierarchically according
+to the directory structure, first generating summaries for lower-level code units, and then using
+those summaries to generate summaries for higher-level code units. Luo et al. [26] decompose
+Python code repositories into function-level units, integrating code, folder information, and code
+reference information into prompts to generate repository-level documentation. The documentation
+describes the functionality of the code, parameter details, and usage examples. Ma et al. [27] employ
+a top-down approach to condense critical repository information into a knowledge graph, enabling
+agents to holistically understand entire repositories for downstream tasks. Dhulshette et al. [8]
+propose a hierarchical summarization pipeline. They aggregate function and variable summaries
+into file-level descriptions, ultimately generating package-level summaries.
+Although the above works have achieved certain effectiveness, they mainly focus on the detailed
+descriptions of code functionality. They do not understand the project from an overall functional
+perspective, and their generated results are insufficient for new developers to understand the overall
+functionality of the project, which they are not familiar with.
+2.2
+Automated Repository Documentation Generation
+In the current software engineering context, documentation is essential for understanding and main-
+taining repository code. To alleviate the burden of writing documentation manually, researchers
+have proposed various approaches to automatically generate software documentation [30]. Many
+researchers focus on API documentation generation. Specifically, Treude et al. [42] present an
+approach to augment API documentation with ‘insight sentences’ from Stack Overflow that are
+related to a particular API type and provide insight not contained in the original API documentation.
+Uddin et al. [43] present two algorithms to automatically produce API documentation from Stack
+Overflow by combining code examples and reviews of those examples. Wang et al. [46] propose
+gDoc with the goal of handling unpopular APIs and generating structured API documentation.
+Besides API documentation, Naimi et al. [29] introduce a method to extract use cases from UML
+Use Case Diagrams and employ an LLM to generate descriptive text for extracted use cases. These
+use case descriptions can also be seen as a kind of software documentation.
+The above research focuses on the use of APIs or the description of use cases, with a greater
+emphasis on the details of the code. With the development of LLMs and the expansion of their
+context windows, some researchers use LLMs to generate repository-level documentation. Specif-
+ically, Dearstyne et al. [7] propose a multi-stage LLM framework HGEN to generate repository
+documentation. This framework can produce user stories in documentation and generate trace links
+at the file-level, therefore, readers can have a comprehensive understanding of the requirements of
+the entire repository. As mentioned earlier, Luo et al. [26] propose RepoAgent for repository-level
+documentation generation. Developers can understand how to leverage the code by reading the
+code functionality, parameter description, and usage considerations in the documentation.
+It can be seen that the existing work mainly focuses on the aggregation and generation of
+relevant information for the use of methods or APIs, focusing on the richness and accuracy of
+information, which is not friendly to developers who are not familiar with the code to get a
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 5 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+5
+Repository Structure Analysis
+Code Parsing
+Modules
+…
+F1
+F2
+FN
+…
+M1
+Import
+Include
+Invoke
+Hierarchical Code Summarization
+Instruction: Generate its 
+functional description…
+Folder Structure: {FQN}
+Method Code:
+Dependence:
+Method Level
+Instruction:Generate its 
+functional description...
+Folder Structure: {FQN}
+File Code:
+File Level
+With Description Embeddings
+With Description
+Embeddings
+MethodNode List
+FileNode List
+…
+…
+…
+…
+…
+…
+Code Repository
+Software 
+Document
+File Level
+Method Level
+FileNode Clusters
+MethodNode Lists
+Clustering
+mix
+Clustering
+mix
+Adjacency 
+Matrix
+a11
+a21
+Adjacency 
+Matrix
+a11
+a21
+Document 
+Generation
+…
+M2
+M3
+M4
+M5
+Mn
+…
+Hierarchical Clustering 
+Hierarchy of 
+the document
+...
+Repository Summarization
+SS Matrix
+s11
+s21
+SS Matrix
+s11
+s21
+MethodNode Clusters
+Adjacency 
+Matrix
+SS Matrix
+FileNode List
+Adjacency 
+Matrix
+SS Matrix
+FileNode 
+List
+MethodNode List
+Include
+Traceability 
+link
+Features
+Epics
+Aggregation at 
+the File Level
+Fig. 2. The framework of RepoSummary.
+macro-level understanding of the repository. In addition, the documentation structure is not very
+well-organized, and there may be duplication and redundancy among some different subsections.
+2.3
+Remaining Gaps and Challenges
+To sum up, we need to put forward a functional feature-oriented repository summarization approach
+for new developers. The main difficulties and technical challenges of this approach are as follows:
+(1) Extracting hierarchical functional features from repository code. A single functional
+feature of a code repository often spreads across multiple files, classes, and methods. These files
+and methods implement a functional feature collaboratively. It is important to recognize that the
+directory structure of a code repository does not necessarily correspond directly to its functional
+organization. Thus, in order to provide developers with a comprehensive understanding of the
+functionality and even allow them to reuse specific functional features, it is important to extract
+functional features from entire repositories. However, due to the context length limitation of LLMs,
+it is impossible to input all the code into an LLM at once. Therefore, it is a challenge to construct an
+appropriate repository code context in order to enable LLMs to understand each part of the code
+and generate comprehensive summaries.
+(2) Establishing method-level traceability between features and code. The goal of auto-
+matic code repository summarization is to help users better understand the repository, enabling
+rapid code localization during the iterative development of requirements. Although several studies
+have explored traceability links between software requirements and code, most of them focus
+primarily on file-level traceability. However, they provide limited support for finer-grained method-
+level traceability, and the accuracy of such links still leaves substantial room for improvement.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 6 ---
+
+6
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+3
+Approach
+In this section, we describe the design of RepoSummary for hierarchical feature-oriented summa-
+rization and documentation generation of code repositories. As illustrated in Fig. 2, the approach
+consists of the following four phases:
+• Repository structure analysis: For a large-scale code repository, we first extract the code
+dependency relationship at the file-level and method-level, and generate different-level
+adjacency matrices.
+• Hierarchical code summarization: We summarize each method using its code and depen-
+dencies, and summarize each file using all its method summaries. Based on this, calculate a
+file-level semantic similarity matrix and a method-level similarity matrix.
+• Hierarchical clustering: We use multi-level clustering technology based on the adjacency
+matrix and the semantic similarity matrix. Here, file-level clustering is used to help get a
+more accurate method-level clustering.
+• Repository summarization: Here, we use LLM to generate features using method-level
+clusters, combining these features to generate epics, while preserving the traceability links
+between features and methods during this process. All the results are to generate a hierarchical
+software documentation.
+3.1
+Repository Structure Analysis
+In the initial phase, with the aim of understanding the structure of a large-scale code repository,
+RepoSummary begins by parsing the repository code and extracting key information using the
+static analysis tool Eclipse JDT Core1.
+The key information includes entities, primarily including file nodes and method nodes, and
+relationships that contain mutual imports between file nodes, file nodes including method nodes,
+and mutual invokes between method nodes. After getting these relationships, we can generate the
+corresponding adjacency matrix. The matrix of the file layer is a symmetric matrix, where 𝑎𝑖𝑗
+indicates whether there is an import and imported relationship between the 𝑖-th file node and the
+𝑗-th file node. If there exists such a relationship, the value is 1. And the adjacency matrix of the
+method layer is generated the same way as above. The different levels of adjacency matrices are
+utilized throughout hierarchical clustering (step 3).
+3.2
+Hierarchical Code Summarization
+To summarize the code at the repository level, we should first summarize the code at the method-
+level and then file-level. At the method-level, we follow [26] to generate summaries the original code
+by extracting the original code, location represented as a fully qualified name (FQN), and its related
+code from all interconnected method nodes. These elements are then integrated into a prompt
+to produce a concise summary. To preserve method details, we partition each method summary
+into three components: (1) description, which outlines the method’s functionality; (2) workflow,
+which details the internal execution steps; and (3) quality, which specifies performance and other
+non-functional requirements. Then we employ the Sentence-BERT technology 2 to vectorize each
+method node’s descriptions, producing embeddings that we use to construct a Semantic similarity
+matrix (SS matrix). It characterizes functional similarity between methods. In this matrix, 𝑠𝑖𝑗
+denotes the semantic similarity between the 𝑖-th method node summary and the 𝑗-th method node
+summary.
+1https://projects.eclipse.org/projects/eclipse.jdt
+2https://www.sbert.net/
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 7 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+7
+For file-level code summarization, we design a robust summarization workflow. If a file fits within
+the LLM’s context window, we directly include its full source code and location in the prompt
+to generate the file-level summary. When the file exceeds the context window, we replace each
+method in the source with its previously generated summary to reduce the overall input length.
+File summary only includes outlines of the file’s functionality.
+Finally, we generate the SS matrix at the file node level. The generation process is similar to
+that at the method level. The different levels of SS matrices are also utilized throughout hierarchical
+clustering (step 3).
+3.3
+Hierarchical Clustering
+Owing to the limited context capacity of LLM, it is necessary to partition the code repository.
+The aim of the partition is to aggregate code with similar functionalities or those collaboratively
+implementing a specific function into cohesive clusters. To achieve this goal and to also establish
+more accurate traceability links, we propose a hierarchical clustering technology that leverages
+the Leiden [41] community detection algorithm to perform clustering at both the file and method
+levels. Leiden algorithm is well-suited for large-scale, weighted, and sparse graphs. It supports
+multiple objective functions to accommodate diverse optimization goals, and the accompanying
+Leiden library is mature and stable, facilitating sub-sampling and consensus procedures in practical
+development environments, thereby improving experimental reproducibility. Leiden optimizes a
+chosen community quality function (e.g., CPM or modularity/RB) using an iterative three-phase
+procedure (local moving, refinement, aggregation) that guarantees well-connected communities,
+improves speed, and avoids badly connected subcommunities. For this experiment, we chose
+the community detection method of cluster partitioning modularity (CPM) because the scale of
+associated files and functions can vary significantly across different features. Standard modularity
+tends to generate communities of similar sizes. CPM better captures small communities by adjusting
+the 𝛾parameter.
+The algorithm clusters a graph by maximizing its modularity, which is defined as:
+𝑄𝛾=
+∑︁
+𝑐
+ ∑︁
+𝑖<𝑗,𝑖,𝑗∈𝑐
+𝐴𝑖𝑗−𝛾
+𝑛𝑐
+2
+!
+(1)
+where, 𝐴𝑖𝑗is the weight of edge from node 𝑖to 𝑗; 𝑐indexes communities; 𝑛𝑐is the number of
+nodes in community 𝑐; 𝛾is the resolution parameter.
+In order to automatically obtain the optimal parameter 𝛾, we choose stability, separation, and
+small-cluster fraction to form the final score:
+Stability: The mean Adjusted Rand Index of all pairwise splits, with high ARI indicating strong
+robustness to randomness under the same 𝛾.
+Separation: This metric is computed by subtracting the within-cluster mean (weighted by cluster
+size) from the out-of-cluster mean, thereby quantifying the degree to which clusters are separable.
+Small-Cluster Fraction: This metric measures the proportion of single-point clusters as well
+as the proportion of very small clusters (with size ≤2). A high fraction of such clusters typically
+indicates severe imbalance division of software files or methods, which may render the resulting
+structure less operable and difficult to maintain.
+The combined score is the stability value plus the separation decreasing cluster score. We iterate
+over 𝛾on a logarithmic scale, resulting in a plot Fig. 3. The red line part indicates the best 𝛾.
+First, we cluster at the file-level. The weight matrix of clustering is obtained by mixing the
+adjacency matrix and the SS matrix. Then, Leiden algorithm is used for clustering, and our auto-
+tuning method is used to find the best 𝛾to obtain a series of file clusters.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 8 ---
+
+8
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+Fig. 3. Stability, Separation, Small-Cluster Fraction and Combined Score in different 𝛾.
+Prompt Template: Feature Generation
+System Prompt: You are an engineer working on a software system and your goal is to reverse engineer User Stories from codes.
+User Prompt: You are given a list of ids and descriptions of the codes in the system below. 
+# Code: {code_content}
+# Task:
+A) Your first task is to construct 1-2 well written paragraphs that will guide your work in the next task. (Omitted more detailed 
+descriptions)
+B) Then use the actions you identified to create User Story. (Omitted more detailed descriptions)
+C) The observable behavior in your code is divided into steps in the order of trigger condition → system action → data flow/state 
+change → output/feedback, making sure that at each step you can find a function, method, API call, validation logic, or data 
+structure in your code. (Omitted more detailed descriptions)
+D) Extract the "how to" constraints visible in the code into verifiable non-functional requirements, including robustness, security, 
+performance, concurrency, observability, compatibility, and compliance. (Omitted more detailed descriptions)
+Please return the response in the following JSON format:
+{{
+“description”: “User Story description”,
+“flow”: “User Story events”,
+“notf”: “Non-functional requirements”
+}}
+Fig. 4. The prompt template for Feature generation
+Second, we expand the file clusters to the method layer and perform clustering in each expanded
+file cluster separately. As same as the file-level, we mix the adjacency matrix and the SS matrix. A
+series of method clusters is obtained after clustering.
+3.4
+Repository Summarization
+In this phase, we first try to summarize every method cluster to get its functional features. The
+prompt design is shown in Fig. 4. Here, we use method summary instead of method code to represent
+each method in the cluster because a cluster may include too many methods and exceed the context
+limit of LLM. At the same time, we adopt the Chain-of-Thought (CoT) prompting strategy to
+enhance the LLM’s ability to generate features. Specifically, we design a series of tasks that guide
+the LLM to perform step-by-step reasoning during the generation process.
+Second, we aggregate features belonging to the same file cluster to form an epic. We directly
+populate the prompt with features belonging to the same file cluster, and then let LLM generate a
+common epic. For example, "Retrieve all my messages" and "Retrieve patients" are aggregated to
+form "Patient and Personnel information Management".
+Based on the summarized functional features, epics, and their traceability link to the method code,
+we can finally generate a hierarchical software documentation. At the top level, the documentation
+is organized by epics. Under each epic, we present the corresponding features, followed by the
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 9 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+9
+Table 1. Overview of repository dataset.
+Repository
+Domain
+Code
+Document
+LOC
+#File
+#Method
+#Feature
+#TL
+#TL per Feature
+Dronlogy[7][10]
+Aerospace
+35054
+423
+2526
+99
+602
+6.08
+eTour[10]
+Tourism
+24729
+116
+1022
+58
+308
+5.31
+iTrust[10]
+Healthcare
+14235
+137
+561
+131
+286
+2.18
+TL: traceability link.
+associated files and methods. Notably, a file is linked to a feature only when the feature is relevant
+to at least one method in the file.
+4
+Evaluation Setup
+RepoSummary leverages repository code to generate functional feature-oriented documentation
+that aligns with developer practices. To evaluate our approach, we seek to answer the following
+four research questions:
+RQ1: Feature Coverage Evaluation - To what extent do the features extracted by RepoSummary
+cover and elaborate on the manual documentation?
+RQ2: Traceability Link Evaluation - How effectively does RepoSummary establish and maintain
+traceability between features and the underlying code elements?
+RQ3: Helpfulness Evaluation - To what degree does the generated documentation assist devel-
+opers in realistic development environments and tasks?
+RQ4: Ablation Study - How do different constructions of the clustering influence feature coverage
+and the quality of traceability links?
+4.1
+Comparing Approaches
+To enable a comprehensive comparison, we evaluate our approach and two state-of-the-art LLM-
+based repository summarization approaches:
+(1) HMCS by Sun et al. in 2025 [39], a recently proposed repository summarization approach
+that focuses on generated summaries for module-level code units. Summaries of these module-level
+code units are highly valuable for quickly gaining a macro-level understanding of various program
+functionalities, modules, and architectures.
+(2) HGEN by Dearstyne et al. [7] in 2024, a state-of-the-art maintenance tool that incremen-
+tally converts source code into well-structured documentation, dynamically constructs document
+hierarchies, and produces traceability links connecting the document structure to files.
+All these approaches used LLM for code summarization. We conduct our experiments using GPT-
+4o mini (2024-07-18) [1] and Claude 3. These models differ in context length and specialization,
+allowing us to examine how variations among LLMs affect approaches.
+4.2
+Datasets
+We evaluate these approaches on 3 open-source code repositories (Repository Dataset) and 26
+real-world code commit practices (Commit Dataset):
+Repository Dataset: we select the repositories that can provide code artifacts and documentation
+that adhere to established writing standards, exhibit no obvious syntactic errors, and are widely used
+as benchmarks in traceability link recovery (TLR) research. Table 1 lists the repositories used for
+feature coverage and traceability-link evaluation. Dronology [5] is an open-source small Unmanned
+Aerial System (sUAS) platform for controlling and coordinating multiple sUAS in search-and-rescue,
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 10 ---
+
+10
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+(a) An example for commit dataset
+Commit Complexity
+NBlog|09ea8b9b~
+NBlog|2610f33c~
+NBlog|2778bee0~
+NBlog|2c09ca6f~
+NBlog|37dc6ffc~
+NBlog|40488259~
+NBlog|4d02de1e~
+NBlog|620ae274~
+NBlog|768c9b5d~
+NBlog|788c44c3~
+NBlog|808e7993~
+NBlog|80bfc5fd~
+NBlog|bfdac91e~
+NBlog|d47882e6~
+NBlog|dbe02965~
+NBlog|d56c6920~
+NBlog|5d3c5b80~
+NBlog|4d052da4~
+NBlog|e2f8f363~
+NBlog|ec999030~
+NBlog|b0a1db2d~
+PlayEdu|06da295d~
+PlayEdu|4d527cff~
+PlayEdu|e13ff1ae~
+FlappyBird|5e5ba4bf~
+FlappyBird|2968bb8e~
+Commit
+3*Modules / 10*Files / 58*Methods
+2*Modules / 5*Files / 17*Methods
+3*Modules / 3*Files / 6*Methods
+3*Modules / 4*Files / 8*Methods
+3*Modules / 3*Files / 3*Methods
+4*Modules / 4*Files / 4*Methods
+2*Modules / 3*Files / 3*Methods
+1*Modules / 1*Files / 2*Methods
+7*Modules / 7*Files / 15*Methods
+1*Modules / 1*Files / 2*Methods
+7*Modules / 10*Files / 14*Methods
+5*Modules / 5*Files / 7*Methods
+5*Modules / 5*Files / 28*Methods
+3*Modules / 3*Files / 3*Methods
+3*Modules / 6*Files / 9*Methods
+4*Modules / 10*Files / 16*Methods
+3*Modules / 3*Files / 13*Methods
+6*Modules / 8*Files / 13*Methods
+4*Modules / 4*Files / 4*Methods
+5*Modules / 11*Files / 30*Methods
+1*Modules / 1*Files / 2*Methods
+6*Modules / 9*Files / 15*Methods
+1*Modules / 1*Files / 1*Methods
+4*Modules / 4*Files / 5*Methods
+1*Modules / 1*Files / 1*Methods
+4*Modules / 4*Files / 7*Methods
+Modules
+Files
+Methods
+(b) Commit complexity across modules, files and methods
+Fig. 5. Overview of commit dataset
+surveillance, and scientific data-collection missions. The eTour and iTrust projects, developed
+by the Center of Excellence for Software & Systems Traceability (CoEST)3, target the tourism and
+healthcare domains, respectively.
+Commit Dataset: To approximate real-world development settings, we sampled GitHub repos-
+itories from the past five years that use mature, contemporary technology stacks. We initially
+selected 10 projects with more than 500 stars and well-documented READMEs that guide config-
+uration and setup. After attempting to build and run each project, we excluded 5 that could not
+be executed successfully, as their codebases appeared incomplete. Among the remaining 5, two
+contained only bug-fix commits without functional changes. Consequently, we curated 26 commits
+from the final three projects that introduce new features and include accompanying descriptions,
+ensuring that commits from different repositories do not interfere with one another. We used these
+commits for the helpfulness evaluation. An example of the commit data format is shown in Fig. 5a.
+Fig. 5b shows their complexity. For instance, commit #2968bb8e in the FlappyBird repository
+involves 3 cross-module modifications (blue), 10 cross-file modifications (gray), and 58 cross-method
+modifications (green). These metrics jointly characterize the scope and interdependence of code
+changes, thereby reflecting the overall complexity of this commit.
+4.3
+Evaluation Metrics
+4.3.1
+Feature Coverage Evaluation. We evaluate coverage using three metrics: Covered (C), Covered
+by (CB), and Completely Covered (CC). Among them, 𝐶and 𝐶𝐵are used in [7], and 𝐶𝐶is used in
+this paper to evaluate whether the generated features can jointly cover the ground truth features.
+Covered (C): This metric measures the extent to which functional features in the manual
+documentation are covered by those in the automatically generated features. It is calculated as (2).
+𝐶= |𝑄𝑀𝑎𝑛𝑢𝑎𝑙−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑|
+|𝑄𝑀𝑎𝑛𝑢𝑎𝑙|
+(2)
+In this equation, 𝑄𝑀𝑎𝑛𝑢𝑎𝑙represents the functional features in manual documentation, and
+𝑄𝑀𝑎𝑛𝑢𝑎𝑙−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑represents the functional features in manual documentation which are relevant
+to some of those in our automatically generated documentation. The judgement criteria of relevancy
+will be introduced in detail in Section 4.4.
+Covered includes both Partially Covered and Completely Covered. Some ground truth features
+may encapsulate high-level actions (‘managing various healthcare-related data’), whereas the
+3http://sarec.nd.edu/coest/datasets.html
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 11 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+11
+generated features might focus on describing lower-level, more specific actions (‘update the infor-
+mation for a hospital’). As a result, the generated features may convey some aspects of the meaning
+contained in the ground truth features, but not fully capture them.
+Completely Covered (CC): To assess whether the generated features can completely convey
+the meaning of the ground truth features, in our evaluation, we specifically compute the 𝐶𝐶metric.
+The calculation is as (3).
+𝐶= |𝑄𝑀𝑎𝑛𝑢𝑎𝑙−𝐶−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑|
+|𝑄𝑀𝑎𝑛𝑢𝑎𝑙|
+(3)
+In this equation,𝑄𝑀𝑎𝑛𝑢𝑎𝑙−𝐶−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑represents the functional features in manual documentation
+whose meanings are completely covered by their relevant generated features. We will further
+give a detailed explanation in Section 4.4 on how to determine complete coverage.
+Covered by (CB): This metric denotes the proportion of the generated functional features
+that are covered by features in the manual documentation over all our generated features. The
+calculation is shown in (4).
+𝐶𝐵= |𝑄𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑−𝑀𝑎𝑛𝑢𝑎𝑙|
+|𝑄𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑|
+(4)
+In this equation, 𝑄𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑represents the functional features that our approach generates, and
+𝑄𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑−𝑀𝑎𝑛𝑢𝑎𝑙represents the functional features in our generated documentation which are
+relevant to some of those in the manual documentation.
+4.3.2
+Traceability Link Evaluation. We evaluate the effectiveness of traceability links using three
+metrics: P, R and F1.
+Precision (P): Precision represents the correct proportion of automatically extracted traceability
+links. It is calculated as follows:
+𝑃= |𝑇𝐿𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑−𝑀𝑎𝑛𝑢𝑎𝑙|
+|𝑇𝐿𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑|
+(5)
+In (5), 𝑇𝐿𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑represents all the generated traceability links. 𝑇𝐿𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑−𝑀𝑎𝑛𝑢𝑎𝑙represents
+traceability links that belong to the generated features which are relevant to some of those features
+in manual documentation.
+Recall (R): Recall represents the proportion of manually extracted traceability links which are
+covered by automatically extracted traceability links (6):
+𝑅= |𝑇𝐿𝑀𝑎𝑛𝑢𝑎𝑙−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑|
+|𝑇𝐿𝑀𝑎𝑛𝑢𝑎𝑙|
+(6)
+In (6),𝑇𝐿𝑀𝑎𝑛𝑢𝑎𝑙represents all the traceability links in manual documentation.𝑇𝐿𝑀𝑎𝑛𝑢𝑎𝑙−𝐺𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑑
+represents traceability links that belong to the manual features which are relevant to some of our
+generated features.
+F1-Score (F1): F1-Score represents the harmonic mean of precision and recall and is calculated
+as follows:
+𝐹1 = 2 ∗𝑃∗𝑅
+𝑃+ 𝑅
+(7)
+4.4
+Automatic Evaluation Based on LLM-as-a-judge
+Feature coverage measures the alignment between the features generated by our approach and
+in manual documentation. Conventional metrics based on lexical overlap (e.g., BLEU [32]) or
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 12 ---
+
+12
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+Ground truth 
+features
+Generated  
+features
+LLM-as-a-judge
+(Judging Relevance)
+Vectors
+Vectors
+Embedding
+Embedding
+Finding similar 
+features
+Candidate  
+sets
+Top-5
+Sentence-
+BERT
+Sentence-
+BERT
+LLM-as-a-judge
+(Judging Coverage)
+...
+...
+...
+...
+Completely Covered 
+Ground truth 
+features
+Partly Covered 
+Ground truth 
+features
+Fig. 6. Overview of experiment procedures for evaluating the coverage (RQ1).
+semantic similarity (e.g., embedding-based scores [12]) often struggle to capture fine-grained
+differences in feature descriptions. Consequently, prior studies have frequently relied on costly
+and time-consuming user studies with manual evaluation to assess feature coverage. Recent work,
+however, has demonstrated the effectiveness of LLM-based judges for automated evaluation [20].
+For example, Lin et al. [22] applied the LLM-as-a-judge paradigm to the task of article retrieval,
+where the judgment LLM was provided with both the conversational context and the model’s
+returned answer. Their approach replaces human annotation with LLM judgments, providing a
+practical blueprint for our setting.
+Building on these insights, we propose a two-stage automatic evaluation framework to assess
+feature coverage in the generated documentation. All judgments follow the principles of multi-agent
+collaboration [20]. Specifically, we employ two evaluation models (GPT-5 and Claude 4), different
+from the generation model serving as the initial judges. If their decisions are consistent, we adopt
+the result directly. In case of disagreement, we introduce DeepSeek V3.1 as a tie-breaking judge to
+determine the final verdict. To enhance evaluation stability, the temperature of all judge LLMs is
+fixed at 0.
+Stage I: Judging relevance. Developers rarely focus on a single concept when performing
+a development task. Therefore, we treat each feature as an integrated unit and compute feature
+coverage instead. First, we retrieve the top-5 candidate features most similar to each ground truth
+feature. We observed that candidates ranked sixth and below exhibit low semantic similarity to the
+ground truth (typically around 0.3), and excluding them also reduces the number of tokens. Prior
+work shows that the quality ranking of candidate responses can be artificially influenced by their
+ordering in the context [45]. Therefore, we assess relevance individually rather than jointly [4].
+Based on this, we employ an LLM-as-a-judge to assess the relevance between each ground truth
+feature and its candidate features. Our prompt design follows BOOOOKSCORE [4], which is used to
+automatically evaluate summaries of long-form documents (e.g., books) using criteria that include
+entity omission and event omission. The judgment includes two steps: (1) Extract the entity set and
+the operation set from the manual documentation (ground-truth features) and from the generated
+features. (2) Determine relevance by checking whether both the entity sets and the action sets
+have a non-empty intersection. If both intersections are non-empty, we add an association edge;
+otherwise, we reject the candidate.
+Stage II: Judging Coverage. For each ground truth feature, we collect its related generated
+features and assess whether it is Completely Covered. Otherwise, it is partly covered. As in the
+previous step, we first extract the entity set and the operation set. We then determine Complete
+Coverage by checking whether the entity and operation sets in the related generated features
+jointly subsume those of the ground-truth feature.
+To assess agreement between the LLM-as-a-judge and human evaluations, we report the average
+coverage scores from both sources in Table 2. We quantify concordance using Spearman’s rank
+correlation coefficient [39]. The first and second authors conducted the human evaluation, and
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 13 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+13
+Table 2. Comparison of scores by human and LLM-as-a-judge for feature coverage.
+C
+CB
+CC
+Correlation
+Human
+LLM
+Human
+LLM
+Human
+LLM
+HMCS (GPT-4o mini)
+.987
+.971
+.873
+.889
+.600
+.557
+.829
+HGEN (GPT-4o mini)
+1.00
+1.00
+.495
+.697
+.653
+.680
+.647
+RepoSummary (GPT-4o mini)
+1.00
+1.00
+.553
+.680
+.765
+.783
+.765
+HMCS (Claude-3)
+.987
+.971
+.873
+.889
+.600
+.557
+.829
+HGEN (Claude-3)
+.971
+.962
+.425
+.700
+.665
+.687
+.771
+RepoSummary (Claude-3)
+1.00
+.982
+.576
+.693
+.677
+.692
+.638
+Correlation
+.839
+.590
+.590
+.809
+Table 3. Feature coverage results of different approaches.
+Approach
+Dronology
+eTour
+iTrust
+#N
+C
+CB
+CC
+#N
+C
+CB
+CC
+#N
+C
+CB
+CC
+HMCS (GPT-4o mini)
+78
+.980
+.756 .535
+18
+1.00 .944 .526
+6
+.941
+.833 .588
+HGEN (GPT-4o mini)
+366
+.990
+.440
+.475
+115
+1.00 .670
+.772
+65
+1.00 .723
+.588
+RepoSummary (GPT-4o mini)
+307
+1.00 .401
+.567
+51
+1.00 .882
+.772 213
+1.00 .478
+.794
+HMCS (Claude-3)
+78
+.990
+.679 .495
+18
+1.00 .889
+.632
+6
+.936
+.833 .324
+HGEN (Claude-3)
+309
+1.00 .437
+.475
+106
+.982
+.670
+.756
+78
+.941
+.730
+.618
+RepoSummary (Claude-3)
+368
+.990
+.359
+.495
+105
+1.00 .810
+.737
+59
+.964 .576
+.647
+both have more than five years of Java development experience. Because neither has prior expertise
+in the aerospace domain, and Dronology comprises a large number of code files that are difficult
+to comprehend, the human evaluation was performed only on eTour and iTrust. The evaluators
+thoroughly reviewed each project’s code and documentation before rating; disagreements were
+resolved through discussion to reach a consensus.
+As shown in Table 2, the LLM-as-a-judge approach demonstrates trends consistent with human
+judgments, with correlation coefficients ranging from 0.590 to 0.839. Furthermore, the relative
+ranking of methods across different metrics remains stable, providing additional evidence for the
+validity of LLM-as-a-judge.
+The automatic evaluation requires approximately two hours and costs $2.24 on average, whereas
+the average time for a human evaluation exceeds five hours per project. To improve efficiency, we
+therefore employ automatic evaluation in the subsequent experiments.
+5
+Evaluation Results
+5.1
+RQ1. Feature Coverage Evaluation
+To answer RQ1, we compare the feature coverage evaluation of our approach with two baselines,
+HMCS and HGEN. For all approaches, we adopt the same LLM backbone (GPT-4o mini and Claude
+3) with identical decoding parameters (temperature, top-p, and max tokens), so that differences in
+performance arise from methodological differences rather than parameter setting. Table 3 reports
+the results for three metrics: Covered (C), Covered by (CB), and Completely Covered (CC). Seen
+from the table, we make the following observations:
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 14 ---
+
+14
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+Feature 18: Maintain a hospital listing
+U S 1 3 3 : C reate and manage hospital 
+information: As a healthcare provider, I want to 
+be able to create and manage hospital 
+information, so that I can ensure accurate and 
+up-to-date records for the hospitals in the 
+system.
+U S 1 3 4 : U pdate the information for a 
+hospital: As a hospital administrator, I want to 
+be able to update the information for a hospital 
+in the system, so that I can keep the hospital's 
+details accurate and up-to-date.
+U S 6 4 : A dd new hospitals : As a hospital 
+administrator, I want to be able to add new 
+hospitals to the system so that I can maintain an 
+up-to-date list of hospitals that are part of the 
+healthcare network..
+US 37: Add and update hospital information: 
+As a hospital administrator, I want to add and 
+update hospital information through the system 
+so that I can ensure accurate and up-to-date 
+details are available for all hospitals in the 
+database..
+U S 5 2 : V iew and manage my visited 
+healthcare providers : As a patient, I want to 
+view and manage my visited healthcare 
+providers (HCPs) so that I can keep track of my 
+healthcare interactions and designate important 
+HCPs for future reference.
+This module provides Data Access Objects 
+(DAOs) for managing various healthcare-
+related data, including office visits, adverse 
+events, remote monitoring, hospitals, access 
+settings, 
+messages, personnel information, 
+referrals, family details, surveys, drug codes, 
+lab procedures, allergies, report requests, 
+survey results, CPT and LOINC codes, ICD 
+codes, 
+health 
+records, 
+visit 
+reminders, 
+transactions, user authentication, and patient 
+information in a secure and efficient manner 
+through 
+prepared 
+statements 
+and 
+proper 
+exception handling.
+Feature 18: Maintain a hospital listing
+Feature 18: Maintain a hospital listing
+This module contains various action classes 
+that facilitate the management and retrieval of 
+patient 
+information, 
+healthcare 
+provider 
+interactions, 
+prescription 
+handling, 
+health 
+records editing, adverse event reporting, and 
+remote monitoring within the iTrust system.
+HMCS
+HGEN
+RepoSummary
+Fig. 7. The difference of partly covered and completely covered.
+Improved completely covered. In the GPT-4o mini model, our approach gains a high CC (Avg
+0.711, higher than 0.612 in HGEN). In Claude, our approach gains lower CC (Avg 0.626) while
+HGEN gains 0.616. When a project’s architecture is well structured, HMCS, which summarizes
+along the directory tree, can approach the performance of our method; on Dronology, its CC
+even surpasses HGEN. However, in projects with entangled architectures such as iTrust, HMCS
+degrades. iTrust contains only six modules, yet the action module includes 45 of the 137 files,
+nearly one third of the files in the repository, causing summaries to omit many details. As illustrated
+in Fig.7, edu.ncsu.itrust.dao effectively lists most of iTrust’s functionality, producing overly
+terse generated features that the LLM-as-a-judge rejects. HGEN, which derives features from
+file-level summaries, uses a finer granularity than modules, but methods in a single file may serve
+for multiple features; restricting summarization to the file level still overlooks important details
+and fails to cover all concepts in the ground truth features.
+Generated feature granularity aligns more closely with manual documentation. In our
+automatic evaluation, GPT-5 and Claude 4 jointly assess the relevance and completeness between
+ground-truth and generated features. When their judgments diverge, we invoke DeepSeek V3.1 to
+review their answers and rationales and issue a final decision. We quantify inter-rater agreement
+between GPT-5 and Claude 4 using Cohen’s kappa. For HMCS, kappa is typically around 0.07, with
+a 95% confidence interval that includes negative values. Reviewing the LLM-provided answers and
+rationales, we find that, relative to GPT-5, Claude 4 acts as a stricter judge. As shown in Fig. 7, for
+the 18th ground-truth feature under HMCS, GPT-5 labeled CC as “yes” whereas, Claude 4 required
+the entity set and operation set in the generated features not only to include those in the ground
+truth but also to be approximately equal, resulting in a disagreement. The kappa for RepoSummary
+is about 0.32, and for HGEN it is about 0.28, indicating that RepoSummary’s generated features are
+closer in granularity to manual documentation.
+RQ1 Summary: RepoSummary achieves substantially higher coverage, maintaining a
+score of 1.00 in covered and improving by 0.099 in Completely Covered when extracting
+features from source code, compared with the state-of-the-art baseline (HGEN). Our approach
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 15 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+15
+This module provides Data Access 
+Objects...
+UpdateHospitalListAction
+HospitalsDAO
+HospitalBeanValidator
+This module contains various action 
+classes ...
+HospitalsDAO
+…
+24 files
+UpdateHospitalListAction
+…
+45 files
+Feature 18: Maintain a hospital listing
+Feature 18: Maintain a hospital listing
+Feature 18: Maintain a hospital listing
+UpdateHospitalListAction
+HospitalsDAO
+HospitalBeanValidator
+UpdateHospitalListAction
+HospitalsDAO
+HospitalBeanValidator
+U S 3 7 : A dd and update hospital 
+information: ...
+U S 5 2 : V iew and manage my 
+visited...
+HospitalsDAO
+UpdateHospitalListAction
+ViewVisitedHCPsAction
+ReferralDAO
+U S 1 3 3 : C reate and manage 
+hospital information: ...
+US 134: Update the information  ...
+HospitalBeanValidator
+PatientValidator
+US 134: Add new hospitals:  ...
+HospitalBeanValidator
+UpdateHospitalListAction
+UpdateHospitalListAction
+HospitalsDAO
+RepoSummary
+HGEN
+HMCS
+4 files
+4 files
+.HospitalBeanValidator()
+.PatientValidator()
+.validate()
+.updateInformation()
+.addHospital()
+.addHospital()
+Fig. 8. An example of different approaches generated traceability links.
+effectively addresses the problem that the features generated by existing approaches are too
+rough.
+5.2
+RQ2. Traceability Link Evaluation
+We evaluate the effectiveness of traceability links using three metrics: precision, recall, and F1-
+score [14]. Because Claude 3 performed poorly in RQ1 and traceability links depend on RQ1
+outcomes, we focus our analysis on the three approaches using GPT-4o mini.
+Answering this question helps investigate the accuracy of traceability link (TL) generation.
+The results are presented in Table 4. We highlight the following observations: Significant recall
+improvement. Our approach increases recall by 0.231 over HGEN. HMCS links all files within
+the related module, which tends to yield higher recall. Nevertheless, on Dronology, the repository
+with the most complex traceability links, our approach surpasses HMCS by 0.118 in recall. More
+balanced performance. In terms of F1, our method improves by 0.025 over HGEN and by 0.189
+over HMCS. Our approach balances precision (P) and recall (R), resulting in a higher F1-score
+compared with the state-of-the-art.
+During coverage evaluation, we determine the relevance of each ground truth feature (Section
+4.4). Because generated features are derived from file or method level summaries, they naturally
+induce traceability links. Fig. 8 presents the traceability links for Feature 18 in the iTrust repository
+across the three approaches. HMCS links each feature to all files in the related module, yielding 69
+links with 2 correct. HGEN links to the cluster of files associated with the related features, yielding
+4 links with 2 correct. RepoSummary links to the set of files containing methods in the related
+method clusters, yielding 4 links with 3 correct.
+RQ2 Summary: Compared with existing approaches, our approach significantly improves
+the recall of traceability links (improves 0.231 over the SOTA) and achieves a higher F1-score.
+These results indicate that our method aligns more closely with manually extracted feature
+traceability links.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 16 ---
+
+16
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+Table 4. Traceability link results of different approaches.
+Approach
+Dronology
+eTour
+iTrust
+P
+R
+F1
+P
+R
+F1
+P
+R
+F1
+HMCS (GPT-4o mini)
+.076
+.313
+.122
+.089
+.536
+.153
+.076
+.780 .139
+HGEN (GPT-4o mini)
+.148 .181
+.163
+.404 .360
+.381
+.365
+.357
+.361
+RepoSummary (GPT-4o mini)
+.138
+.431 .209 .227
+.682 .340
+.395
+.478
+.433
+HMCS (Claude-3)
+.068
+.238
+.106
+.110
+.539
+.183
+.077
+.637
+.138
+HGEN (Claude-3)
+.133
+.165
+.147
+.356
+.328
+.341
+.428 .330
+.373
+RepoSummary (Claude-3)
+.106
+.260
+.151
+.273
+.656
+.386 .251
+.478
+.330
+Table 5. Helpfulness evaluation results.
+Approach
+Link@1
+Link@2
+Link@3
+P
+R
+F1
+P
+R
+F1
+P
+R
+F1
+HMCS
+.049
+.234
+.081
+.034
+.402
+.062
+.032
+.493
+.060
+HGEN
+.194
+.171
+.182
+.130
+.238
+.168
+.128
+.353
+.188
+RepoSummary
+.331
+.350
+.340
+.314
+.563
+.403
+.301
+.622
+.406
+5.3
+RQ3. Helpfulness Evaluation
+We operationalize developer helpfulness as observable evaluation objectives: navigation and local-
+ization capability [51]. Concretely, we assess whether the documentation guides developers more
+quickly, more accurately, and more comprehensively to methods relevant to the target functionality.
+To assess the helpfulness of software documentation in realistic development settings, we curated
+26 commits and their corresponding commit messages from three GitHub projects. Each commit
+message is a short, author-provided summary describing the change; the data format is illustrated in
+Fig. 5b. We embedded the commit messages using Sentence-BERT and computed their similarities
+to the features produced by the three approaches. For each approach, we selected the top three
+most similar features to compute Link@k, and evaluated precision (P), recall (R), and F1-score based
+on whether the links associated with the top-k generated features hit the methods modified in the
+commit.
+Because HMCS and HGEN link only at the file level, we treat all methods within a linked file as
+related to the generated feature for evaluation.
+RepoSummary enables developers to locate the relevant methods more accurately and com-
+prehensively, given a development task. Notably, HMCS and HGEN include all methods in a file
+for evaluation and, in principle, should achieve high recall. However, RepoSummary consistently
+attains the highest recall, peaking at 0.622. This suggests that refining the analysis granularity to
+the method level can better identify file functionality and organize it into the correct feature.
+As shown in Fig. 5a, the development task “Backend Management—Complete CRUD operations
+for tags” spans six Java files and involves nine methods connected by various relationships (e.g., calls
+and implementations). Without consulting the results of RepoSummary, a developer must manually
+locate each relevant file and method and understand the underlying code before proceeding. In
+contrast, with our approach, developers can quickly identify the methods related to the task and
+use the feature flow to grasp the execution logic, thereby reducing cognitive load.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 17 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+17
+Table 6. The ablation results.
+Variant
+C
+CB
+CC
+P
+R
+F1
+RepoSummary
+avg
+1.00
+.587
+.711
+.253
+.530
+.327
+v.s. RepoSummary
+/
+/
+/
+/
+/
+/
+v.s. HGEN
+↑3.0%
+↓4.0%
+↑16.2%
+↓17.1%
+↑77.2%
+↑8.5%
+w/o Adj
+avg
+.997
+.702
+.611
+.173
+.475
+.252
+v.s. RepoSummary
+↓3.0%
+↑19.7%
+↓14.1%
+↓31.8%
+↓10.4%
+↓22.9%
+v.s. HGEN
+0.0%
+↑14.9%
+↓1.0%
+↓43.5%
+↑58.8%
+↓16.4%
+w/o SS
+avg
+.980
+.671
+.517
+.180
+.389
+.237
+v.s. RepoSummary
+↓2.0%
+↑14.3%
+↓27.2%
+↓29.1%
+↓26.7%
+↓27.5%
+v.s. HGEN
+↓1.7%
+↑9.8%
+↓15.4%
+↓41.2%
+↑29.8%
+↓21.3%
+w/o FLC
+avg
+.984
+.690
+.588
+.146
+.544
+.230
+v.s. RepoSummary
+↓1.6%
+↑17.6%
+↓17.3%
+↓42.2%
+↑2.5%
+↓29.8%
+v.s. HGEN
+↓1.3%
+↑12.9%
+↓3.9%
+↓52.1%
+↑81.6%
+↓23.9%
+w/o MLC
+avg
+.969
+.789
+.385
+.135
+.369
+.184
+v.s. RepoSummary
+↓3.1%
+↑34.4%
+↓45.9%
+↓46.8%
+↓30.4%
+↓43.7%
+v.s. HGEN
+↓2.8%
+↑29.1%
+↓3.71%
+↓55.9%
+↑23.4%
+↓38.9%
+RQ3 Summary: In real-world development settings, RepoSummary can help developers
+more accurately and comprehensively locate relevant methods and reduce the cognitive
+load associated with manual code navigation and comprehension.
+5.4
+RQ4. Ablation Study
+To evaluate the contribution of each component in our approach, we conduct an ablation study
+examining: (1) the impact of different types of matrices in clustering; (2) the impact of different
+levels of clustering. So we set up four variant approaches.
+• w/o Adj indicates that adjacency matrices are not used during hierarchical clustering.
+• w/o SS indicates that semantic similarity matrices are not used during hierarchical clustering.
+• w/o MLC indicates clustering at the file level only. This variant focuses on file-level code
+clustering by analyzing the dependencies between files and the semantic similarity infor-
+mation of the file summaries. And this variant is often used in architecture refactoring or
+modular analysis scenarios [53].
+• w/o FLC indicates clustering at the method level only. This variant focuses on the method-
+level clustering and establishes fine-grained associations by analyzing the dependencies
+between methods and the semantic similarity information of method summaries, ignoring
+the physical location of the file level. This method-level focus is especially useful for scenarios
+of identifying code smells [33].
+Compared with the complete approach, the four variant approaches have a decrease in feature
+coverage and traceability link at the overall level, but the lack of method-level clustering has the
+greatest impact on the complete approach. Only when clustering at the method level, the recall
+of the traceability link is increased by 2.5% compared to the complete approach. It shows that the
+method-level cluster is very effective to improve the recall of traceability link.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 18 ---
+
+18
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+RQ4 Summary: Each component contributes meaningfully to overall performance. SS
+weights are more important in multi-weight clustering. And method-level clustering is very
+important in hierarchical clustering.
+6
+Discussion
+In this section, we discuss the limitations and future work, as well as the threats to validity.
+6.1
+Limitations and Future Work
+This section discusses the limitations of our current work and the potential directions for future
+research.
+Limitations in Programming Language Types: The structural analysis of the code repository
+introduces constraints tied to specific programming languages. While it is theoretically feasible to
+replace the static analysis tool with one capable of summarizing repositories in other languages,
+our current implementation integrates support only for Java. We plan to extend our approach to
+other programming languages in future work.
+Limitations in Time Efficiency for Large Code Repository: In our approach, Step 2 (hier-
+archical code summarization) and 4 (repository summarization) require the integration of LLMs,
+resulting in significant time overhead. However, these steps can be executed in parallel since
+the order of method calls is not considered during summarization or feature generation. Future
+improvements will focus on enhancing the time efficiency of our approach through optimized
+parallel processing.
+6.2
+Threats to Validity
+Our experiment results may suffer from several threats to validity. We discuss internal validity and
+external validity respectively.
+6.2.1
+Internal Validity. The threats to internal validity include: 1) Dataset Selection. We conduct
+the feature coverage and traceability link evaluation on three datasets. The limited number of
+datasets could potentially affect the generalizability of evaluation results. However, these datasets
+cover different domains, which helps to mitigate the risk of domain-specific biases. Besides these
+three datasets, we also collect commit datasets from GitHub repositories to better simulate real-
+world development scenarios, ensuring that our approach is validated in the context of actual
+software development. 2) Prompt Design. We use LLMs in different steps in our approach, includ-
+ing hierarchical code summarization, repository summarization, and feature coverage evaluation.
+The effectiveness of our approach may be influenced by the choice of prompts. Due to budget
+limitations, the prompts explored in this paper are currently limited. They might not fully unleash
+models’ capabilities. Therefore, we will explore more effective prompt strategies in the future
+to improve our generated results. 3) Automatic Evaluation Framework. For feature coverage
+evaluation, we discuss the concerns of conventional evaluation metrics and design a two-stage
+automatic evaluation framework based on LLM-as-a-judge. The reliability of using LLMs as evalu-
+ators remains a potential threat. To mitigate this threat, we compare the evaluation results with
+human evaluations and find a strong correlation between them, suggesting the reliability of our
+framework.
+6.2.2
+External Validity. We use two kinds of datasets to conduct evaluation, repository datasets
+and commit datasets, thereby addressing concerns about the generalizability of results. However,
+these datasets are limited to open-source projects written in the Java language, which constrains
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 19 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+19
+the applicability of our conclusions to other programming languages or closed-source projects. In
+fact, our approach can be adapted to other languages. By replacing the static analysis tool we used
+with equivalent tools designed for other programming languages, our approach can be extended to
+extract file nodes, method nodes, and their mutual relationships from software projects written in
+other languages, such as Python, C++.
+Another potential threat to generalizability lies in the use of a specific LLM. To address this, we
+conduct experiments on two different LLMs, GPT-4o mini and Claude 3. The selection of LLMs
+might influence the experimental results. For instance, using smaller or less capable LLMs could
+lead to different experimental conclusions. Therefore, further exploration with a wider variety of
+LLMs, including open-source alternatives, is needed to better assess the robustness of our approach.
+7
+Conclusion
+In this paper, we have proposed RepoSummary, a feature-oriented code repository summarization
+approach that simultaneously generates repository documentation. By integrating hierarchical
+summarization and hierarchical clustering, our approach enables a more precise feature-to-code
+traceability link than existing approaches. Evaluated on three repositories and 26 commits from a
+real development environment, our approach demonstrates higher coverage and more accurate
+traceability, and offers greater practical utility for repository comprehension. Consequently, our
+proposed approach can significantly assist in software maintenance and reuse tasks, while also
+providing valuable guidance for Traceability Link Recovery (TLR) work. In future work, we plan
+to extend our approach to additional programming languages and evaluate it on larger and more
+diverse datasets.
+References
+[1] [n. d.]. https://platform.openai.com/docs/models/gpt-4o.
+[2] Wasi Uddin Ahmad, Saikat Chakraborty, Baishakhi Ray, and Kai-Wei Chang. 2020. A transformer-based approach for
+source code summarization. arXiv preprint arXiv:2005.00653 (2020).
+[3] Aakash Bansal, Zachary Eberhart, Zachary Karas, Yu Huang, and Collin McMillan. 2023. Function call graph context
+encoding for neural source code summarization. IEEE Transactions on Software Engineering 49, 9 (2023), 4268–4281.
+[4] Yapei Chang, Kyle Lo, Tanya Goyal, and Mohit Iyyer. 2023. BooookScore: A systematic exploration of book-length
+summarization in the era of LLMs. In International Conference on Learning Representations.
+[5] Jane Cleland-Huang, Michael Vierhauser, and Sean Bayley. 2018. Dronology: An incubator for cyber-physical system
+research. arXiv preprint arXiv:1804.02423 (2018).
+[6] Sergio Cozzetti B. de Souza, Nicolas Anquetil, and Káthia Marçal de Oliveira. 2005. A study of the documentation
+essential to software maintenance. In Proceedings of the 23rd Annual International Conference on Design of Communica-
+tion: documenting & Designing for Pervasive Information, SIGDOC 2005, Coventry, UK, September 21-23, 2005, Scott R.
+Tilley and Robert M. Newman (Eds.). ACM, 68–75. doi:10.1145/1085313.1085331
+[7] Katherine R Dearstyne, Alberto D Rodriguez, and Jane Cleland-Huang. 2024. Supporting Software Maintenance with
+Dynamically Generated Document Hierarchies. In 2024 IEEE International Conference on Software Maintenance and
+Evolution (ICSME). IEEE, 426–437.
+[8] Nilesh Dhulshette, Sapan Shah, and Vinay Kulkarni. 2025. Hierarchical Repository-Level Code Summarization for
+Business Applications Using Local LLMs. arXiv preprint arXiv:2501.07857 (2025).
+[9] Zhangyin Feng, Daya Guo, Duyu Tang, Nan Duan, Xiaocheng Feng, Ming Gong, Linjun Shou, Bing Qin, Ting Liu,
+Daxin Jiang, and Ming Zhou. 2020. CodeBERT: A Pre-Trained Model for Programming and Natural Languages. In
+Findings of the Association for Computational Linguistics: EMNLP 2020. Association for Computational Linguistics,
+Online, 1536–1547. doi:10.18653/v1/2020.findings-emnlp.139
+[10] Dominik Fuchß, Tobias Hey, Jan Keim, Haoyu Liu, Niklas Ewald, Tobias Thirolf, and Anne Koziolek. 2025. LiSSA:
+toward generic traceability link recovery through retrieval-augmented generation. In Proceedings of the IEEE/ACM
+47th International Conference on Software Engineering. ICSE, Vol. 25.
+[11] Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides. 1995. Design patterns: elements of reusable object-
+oriented software. Pearson Deutschland GmbH.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 20 ---
+
+20
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+[12] Tianyu Gao, Xingcheng Yao, and Danqi Chen. 2021. SimCSE: Simple Contrastive Learning of Sentence Embeddings. In
+Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing. doi:10.18653/v1/2021.emnlp-
+main.552
+[13] Mingyang Geng, Shangwen Wang, Dezun Dong, Haotian Wang, Ge Li, Zhi Jin, Xiaoguang Mao, and Xiangke Liao.
+2024. Large Language Models are Few-Shot Summarizers: Multi-Intent Comment Generation via In-Context Learning.
+In Proceedings of the 46th IEEE/ACM International Conference on Software Engineering (, Lisbon, Portugal,) (ICSE ’24).
+Association for Computing Machinery, New York, NY, USA, Article 39, 13 pages. doi:10.1145/3597503.3608134
+[14] J.H. Hayes, A. Dekhtyar, and S.K. Sundaram. 2006. Advancing candidate link generation for requirements tracing: the
+study of methods. IEEE Transactions on Software Engineering 32, 1 (Jan 2006), 4–19. doi:10.1109/tse.2006.3
+[15] Xing Hu, Ge Li, Xin Xia, David Lo, and Zhi Jin. 2018. Deep code comment generation. In 2018 IEEE/ACM 26th
+International Conference on Program Comprehension (ICPC). IEEE, 200–20010.
+[16] Xing Hu, Xin Xia, David Lo, Zhiyuan Wan, Qiuyuan Chen, and Thomas Zimmermann. 2022. Practitioners’ expectations
+on automated code comment generation. In Proceedings of the 44th international conference on software engineering.
+1693–1705.
+[17] Srinivasan Iyer, Ioannis Konstas, Alvin Cheung, and Luke Zettlemoyer. 2016. Summarizing source code using a neural
+attention model. In Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1:
+Long Papers). 2073–2083.
+[18] Junaed Younus Khan and Gias Uddin. 2023. Automatic Code Documentation Generation Using GPT-3. In Proceedings
+of the 37th IEEE/ACM International Conference on Automated Software Engineering (, Rochester, MI, USA,) (ASE ’22).
+Association for Computing Machinery, New York, NY, USA, Article 174, 6 pages. doi:10.1145/3551349.3559548
+[19] Alexander LeClair, Siyuan Jiang, and Collin McMillan. 2019. A neural model for generating natural language summaries
+of program subroutines. In 2019 IEEE/ACM 41st International Conference on Software Engineering (ICSE). IEEE, 795–806.
+[20] Dawei Li, Bohan Jiang, Liangjie Huang, Alimohammad Beigi, Chengshuai Zhao, Zhen Tan, Amrita Bhattacharjee,
+Yuxuan Jiang, Canyu Chen, Tianhao Wu, et al. 2025. From generation to judgment: Opportunities and challenges of
+llm-as-a-judge, 2025. URL https://arxiv. org/abs/2411.16594 (2025).
+[21] Jia Li, Yongmin Li, Ge Li, Xing Hu, Xin Xia, and Zhi Jin. 2021. EditSum: A Retrieve-and-Edit Framework for Source Code
+Summarization. In 2021 36th IEEE/ACM International Conference on Automated Software Engineering (ASE). 155–166.
+doi:10.1109/ASE51524.2021.9678724
+[22] Yen-Ting Lin and Yun-Nung Chen. [n. d.]. LLM-EVAL: Unified Multi-Dimensional Automatic Evaluation for Open-
+Domain Conversations with Large Language Models. ([n. d.]).
+[23] Bohong Liu, Tao Wang, Xunhui Zhang, Qiang Fan, Gang Yin, and Jinsheng Deng. 2019. A Neural-Network Based
+Code Summarization Approach by Using Source Code and Its Call Dependencies. In Proceedings of the 11th Asia-Pacific
+Symposium on Internetware (Fukuoka, Japan) (Internetware ’19). Association for Computing Machinery, New York, NY,
+USA, Article 12, 10 pages. doi:10.1145/3361242.3362774
+[24] Vadim Lomshakov, Andrey Podivilov, Sergey Savin, Oleg Baryshnikov, Alena Lisevych, and Sergey I. Nikolenko.
+2024. ProConSuL: Project Context for Code Summarization with LLMs. In Proceedings of the 2024 Conference on
+Empirical Methods in Natural Language Processing: EMNLP 2024 - Industry Track, Miami, Florida, USA, November 12-16,
+2024, Franck Dernoncourt, Daniel Preotiuc-Pietro, and Anastasia Shimorina (Eds.). Association for Computational
+Linguistics, 866–880. https://aclanthology.org/2024.emnlp-industry.65
+[25] Hanzhen Lu and Zhongxin Liu. 2024. Improving Retrieval-Augmented Code Comment Generation by Retrieving for
+Generation. In 2024 IEEE International Conference on Software Maintenance and Evolution (ICSME). IEEE, 350–362.
+[26] Qinyu Luo, Yining Ye, Shihao Liang, Zhong Zhang, Yujia Qin, Yaxi Lu, Yesai Wu, Xin Cong, Yankai Lin, Yingli Zhang, et al.
+2024. RepoAgent: An LLM-Powered Open-Source Framework for Repository-level Code Documentation Generation.
+In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing: System Demonstrations.
+436–464.
+[27] Yingwei Ma, Qingping Yang, Rongyu Cao, Binhua Li, Fei Huang, and Yongbin Li. 2024. Alibaba LingmaAgent: Improving
+Automated Issue Resolution via Comprehensive Repository Exploration. arXiv preprint arXiv:2406.01422 (2024).
+[28] Paul W. McBurney, Siyuan Jiang, Marouane Kessentini, Nicholas A. Kraft, Ameer Armaly, Mohamed Wiem Mkaouer,
+and Collin McMillan. 2018. Towards Prioritizing Documentation Effort. IEEE Trans. Software Eng. 44, 9 (2018), 897–913.
+doi:10.1109/TSE.2017.2716950
+[29] Lahbib Naimi, Abdeslam Jakimi, Rachid Saadane, Abdellah Chehri, et al. 2024. Automating software documentation:
+Employing llms for precise use case description. Procedia Computer Science 246 (2024), 1346–1354.
+[30] Kristian Nybom, Adnan Ashraf, and Ivan Porres. 2018. A systematic mapping study on API documentation generation
+approaches. In 2018 44th euromicro conference on software engineering and advanced applications (SEAA). IEEE, 462–469.
+[31] Sebastiano Panichella, Jairo Aponte, Massimiliano Di Penta, Andrian Marcus, and Gerardo Canfora. 2012. Mining
+source code descriptions from developer communications. In 2012 20th IEEE International Conference on Program
+Comprehension (ICPC). IEEE, 63–72.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 21 ---
+
+RepoSummary: Feature-Oriented Summarization and Documentation Generation for Code Repositories
+21
+[32] Kishore Papineni, Salim Roukos, Todd Ward, and Wei-Jing Zhu. 2002. Bleu: a method for automatic evaluation of
+machine translation. In Proceedings of the 40th annual meeting of the Association for Computational Linguistics. 311–318.
+[33] Ilaria Pigazzini, Francesca Arcelli Fontana, Valentina Lenarduzzi, and Davide Taibi. 2020. Towards microservice smells
+detection. In Proceedings of the 3rd International Conference on Technical Debt (Seoul, Republic of Korea) (TechDebt ’20).
+Association for Computing Machinery, New York, NY, USA, 92–97. doi:10.1145/3387906.3388625
+[34] Martin P Robillard, Andrian Marcus, Christoph Treude, Gabriele Bavota, Oscar Chaparro, Neil Ernst, Marco Aurélio
+Gerosa, Michael Godfrey, Michele Lanza, Mario Linares-Vásquez, et al. 2017. On-demand developer documentation. In
+2017 IEEE International conference on software maintenance and evolution (ICSME). IEEE, 479–483.
+[35] Tobias Roehm, Rebecca Tiarks, Rainer Koschke, and Walid Maalej. 2012. How Do Professional Developers Comprehend
+Software?. In Proceedings of the 34th International Conference on Software Engineering (Zurich, Switzerland) (ICSE ’12).
+IEEE Press, 255–265.
+[36] Giriprasad Sridhara, Emily Hill, Divya Muppaneni, Lori Pollock, and K Vijay-Shanker. 2010. Towards automatically
+generating summary comments for java methods. In Proceedings of the IEEE/ACM international conference on Automated
+software engineering. 43–52.
+[37] Giriprasad Sridhara, Lori Pollock, and K Vijay-Shanker. 2011. Automatically detecting and describing high level actions
+within methods. In 2011 33rd International Conference on Software Engineering (ICSE). IEEE, 101–110.
+[38] Weisong Sun, Yun Miao, Yuekang Li, Hongyu Zhang, Chunrong Fang, Yi Liu, Gelei Deng, Yang Liu, and Zhenyu Chen.
+2024. Source Code Summarization in the Era of Large Language Models. arXiv e-prints, Article arXiv:2407.07959 (July
+2024), arXiv:2407.07959 pages. arXiv:2407.07959 [cs.SE] doi:10.48550/arXiv.2407.07959
+[39] Weisong Sun, Yiran Zhang, Jie Zhu, Zhihui Wang, Chunrong Fang, Yonglong Zhang, Yebo Feng, Jiangping Huang,
+Xingya Wang, Zhi Jin, et al. 2025. Commenting Higher-level Code Unit: Full Code, Reduced Code, or Hierarchical
+Code Summarization. arXiv preprint arXiv:2503.10737 (2025).
+[40] Ze Tang, Chuanyi Li, Jidong Ge, Xiaoyu Shen, Zheling Zhu, and Bin Luo. 2021. AST-Transformer: Encoding Abstract
+Syntax Trees Efficiently for Code Summarization. In 2021 36th IEEE/ACM International Conference on Automated
+Software Engineering (ASE). 1193–1195. doi:10.1109/ASE51524.2021.9678882
+[41] Vincent A Traag, Ludo Waltman, and Nees Jan Van Eck. 2019. From Louvain to Leiden: guaranteeing well-connected
+communities. Scientific reports 9, 1 (2019), 1–12.
+[42] Christoph Treude and Martin P Robillard. 2016. Augmenting API documentation with insights from stack overflow. In
+Proceedings of the 38th International Conference on Software Engineering. 392–403.
+[43] Gias Uddin, Foutse Khomh, and Chanchal K Roy. 2021. Automatic api usage scenario documentation from technical
+q&a sites. ACM Transactions on Software Engineering and Methodology (TOSEM) 30, 3 (2021), 1–45.
+[44] Yao Wan, Zhou Zhao, Min Yang, Guandong Xu, Haochao Ying, Jian Wu, and Philip S Yu. 2018. Improving automatic
+source code summarization via deep reinforcement learning. In Proceedings of the 33rd ACM/IEEE International
+Conference on Automated Software Engineering. 397–407.
+[45] Peiyi Wang, Lei Li, Liang Chen, Dawei Zhu, Binghuai Lin, Yunbo Cao, Qi Liu, Tianyu Liu, and Zhifang Sui. 2023. Large
+Language Models are not Fair Evaluators. (May 2023).
+[46] Shujun Wang, Yongqiang Tian, and Dengcheng He. 2023. gDoc: Automatic generation of structured API documentation.
+In Companion Proceedings of the ACM Web Conference 2023. 53–56.
+[47] Bolin Wei, Yongmin Li, Ge Li, Xin Xia, and Zhi Jin. 2020. Retrieve and Refine: Exemplar-Based Neural Comment Generation.
+Association for Computing Machinery, New York, NY, USA, 349–360. https://doi.org/10.1145/3324884.3416578
+[48] Edmund Wong, Taiyue Liu, and Lin Tan. 2015. Clocom: Mining existing source code for automatic comment generation.
+In 2015 IEEE 22nd International Conference on Software Analysis, Evolution, and Reengineering (SANER). IEEE, 380–389.
+[49] Scott N. Woodfield, Vincent Y. Shen, and Hubert E. Dunsmore. 1981. A study of several metrics for programming
+effort. J. Syst. Softw. 2, 2 (1981), 97–103. doi:10.1016/0164-1212(81)90029-7
+[50] Xin Xia, Lingfeng Bao, David Lo, Zhenchang Xing, Ahmed E. Hassan, and Shanping Li. 2018. Measuring program
+comprehension: a large-scale field study with professionals. In Proceedings of the 40th International Conference on
+Software Engineering, ICSE 2018, Gothenburg, Sweden, May 27 - June 03, 2018, Michel Chaudron, Ivica Crnkovic, Marsha
+Chechik, and Mark Harman (Eds.). ACM, 584. doi:10.1145/3180155.3182538
+[51] Dayu Yang, Antoine Simoulin, Xin Qian, Xiaoyi Liu, Yuwei Cao, Zhaopu Teng, and Grey Yang. 2025. DocAgent: A
+Multi-Agent System for Automated Code Documentation Generation. arXiv preprint arXiv:2504.08725 (2025).
+[52] Jian Zhang, Xu Wang, Hongyu Zhang, Hailong Sun, and Xudong Liu. 2020. Retrieval-based Neural Source Code
+Summarization. In 2020 IEEE/ACM 42nd International Conference on Software Engineering (ICSE). 1385–1397.
+[53] Yiran Zhang, Zhengzi Xu, Chengwei Liu, Hongxu Chen, Jianwen Sun, Dong Qiu, and Yang Liu. 2023. Software
+architecture recovery with information fusion. In Proceedings of the 31st ACM Joint European Software Engineering
+Conference and Symposium on the Foundations of Software Engineering. 1535–1547.
+[54] Junji Zhi, Vahid Garousi-Yusifoglu, Bo Sun, Golara Garousi, S. M. Shahnewaz, and Günther Ruhe. 2015. Cost, benefits
+and quality of software development documentation: A systematic mapping. J. Syst. Softw. 99 (2015), 175–198.
+, Vol. 1, No. 1, Article . Publication date: October 2025.
+
+--- Physical page 22 ---
+
+22
+Yifeng Zhu, Xianlin Zhao, Xutian Li, Yanzhen Zou, Yue Wang, Bing Xie
+doi:10.1016/J.JSS.2014.09.042
+, Vol. 1, No. 1, Article . Publication date: October 2025.

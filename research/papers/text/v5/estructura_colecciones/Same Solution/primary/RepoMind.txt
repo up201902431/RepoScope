@@ -1,0 +1,1476 @@
+Source PDF: research/papers/pdf/Documentation Generation/python/tecnica/RepoMind.pdf
+Physical pages: 12
+Extraction: embedded PDF text via PyMuPDF; this is not OCR.
+
+
+--- Physical page 1 ---
+
+RepoMind: Enhancing Repository-Level Code Generation via
+LLM Reasoning over Structured Repository Documentation
+Songwen Gong∗
+South China University of Technology
+Guangzhou, China
+202421045674@mail.scut.edu.cn
+Mengzhen Wang∗
+South China University of Technology
+Guangzhou, China
+202311089439@mail.scut.edu.cn
+Jiexin Wang
+South China University of Technology
+Guangzhou, China
+jiexinwang@scut.edu.cn
+Yi Cai†
+South China University of Technology
+Guangzhou, China
+Key Laboratory of Big Data and Intelligent Robot (SCUT),
+Ministry of Education
+Guangzhou, China
+ycai@scut.edu.cn
+Abstract
+Repository-level code generation aims to generate target code
+conditioned on the context of the specified repository. Existing
+approaches generally adopt the Retrieval-Augmented Generation
+(RAG) framework to retrieve relevant contextual information from
+the repository, thereby mitigating the challenge of long context
+windows. However, these methods typically struggle to identify
+truly relevant information for the current generation requirement,
+and they generally overlook the imperative need for understanding
+the repository-level code structure during the retrieval process. To
+address these issues, we propose RepoMind, a novel framework that
+advances repository-level code generation by leveraging a repos-
+itory documentation library and LLM reasoning capabilities for
+API retrieval. Specifically, RepoMind first introduces the RepoDocs
+Agent. This component constructs multi-granularity, hierarchical
+structural documentation in a bottom-up manner, providing LLMs
+with a high-quality knowledge base for understanding repository
+functionality and structure. Built upon this hierarchical knowledge
+base, RepoMind further integrates the Reasoning-Retrieval Agent.
+This agent mimics human developer patterns by utilizing the repos-
+itory documentation for layer-by-layer exploration, and ultimately
+precisely localizes the relevant API sets. Finally, the framework
+combines the functionally relevant API set retrieved via LLM rea-
+soning with the semantically similar API set retrieved by the vector
+retriever, utilizing this hybrid context to boost code generation
+performance. Evaluation on widely-used repository-level code gen-
+eration benchmarks, CoderEval and DevEval, demonstrates that
+RepoMind surpasses state-of-the-art methods, achieving up to a
+13.50% relative improvement in Pass@1 scores. The open-source
+code will be released at https://github.com/ABigTrouble/RepoMind.
+∗Both authors contributed equally to this research.
+†Corresponding author.
+This work is licensed under a Creative Commons Attribution 4.0 International License.
+ICPC ’26, Rio de Janeiro, Brazil
+© 2026 Copyright held by the owner/author(s).
+ACM ISBN 979-8-4007-2482-4/26/04
+https://doi.org/10.1145/3794763.3794823
+CCS Concepts
+• Software and its engineering →Automatic programming.
+Keywords
+Repository-Level Code Generation, Retrieval-Augmented Genera-
+tion, Code Retrieval, Large Language Models
+ACM Reference Format:
+Songwen Gong, Mengzhen Wang, Jiexin Wang, and Yi Cai. 2026. Repo-
+Mind: Enhancing Repository-Level Code Generation via LLM Reasoning
+over Structured Repository Documentation. In 34th IEEE/ACM International
+Conference on Program Comprehension (ICPC ’26), April 12–13, 2026, Rio de
+Janeiro, Brazil. ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/
+3794763.3794823
+1
+Introduction
+Code generation [38, 45, 51] aims to automatically generate code
+according to natural-language specifications, demonstrating great
+potential and practical value in improving software development
+efficiency. In recent years, Large Language Models (LLMs) such
+as GPT-4o [19], Qwen3 [43], and Deepseek-V3 [25] have shown
+rapid capability advancement, achieving outstanding performance
+in standalone code generation tasks [7, 9, 18]. However, their per-
+formance often degrades significantly when tackling more complex
+repository-level code generation tasks. Repository-level code gen-
+eration aims to generate target code conditioned on the broader
+context of the repository. Despite its critical nature, this remains a
+challenging task because the limited context window of LLMs re-
+stricts access to the broader project context and hinders a structured
+understanding of repository knowledge [5].
+To mitigate these limitations, most existing methods adopt the
+RAG [13] paradigm, retrieving relevant contextual information
+from the code repository to support more accurate code genera-
+tion. Early approaches leverage code context as a query to retrieve
+similar code snippets [41, 47], or employ static analysis [23] and
+draft-generated code [6, 24] to identify semantically related APIs.
+More recent research tends to exploit graph-based representations
+to capture the complex dependencies within repositories, including
+355
+
+--- Physical page 2 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+...
+LOG = logger.LOG
+def dict_insert(dic, val, key, *keys):
+  """insert a value of a nested key into a dictionary 
+ 
+to insert value for a nested key, all ancestor keys should be given 
+as method's arguments
+  example:
+   dict_insert({}, 'val', 'key1.key2'.split('.'))
+  :param dic: a dictionary object to insert the nested key value into
+  :param val: a value to insert to the given dictionary
+  :param key: first key in a chain of key that will store the value
+  :param keys: sub keys in the keys chain
+  """
+Generation requirement
+Function summary: ...merge two lists 
+contained within dictionaries, specifi-
+cally under a given key. It checks if 
+the values ...second list and appends ...
+def unique_append_list_resolver(first, second, key):
+ 
+if isinstance(first[key], list) and isinstance(second[key], 
+list):...
+Similarity-based 
+retrieval result
+def dict_insert(dic, val, key, *keys):
+  if dic is None:
+    return
+  if not keys:
+    if isinstance(dic.get(key, None), dict) and isinstance(val, dict):
+     
+dict_merge(dic[key], val)
+    else:
+      dic[key] = val
+    return
+  dict_insert(dic.setdefault(key, {}), val, *keys)
+Target function
+Function summary ...merge two dictionaries
+... while handling potential conflicts in 
+their values. If both dictionaries have 
+the same key and the values associated with that key are also 
+dictionaries, it recursively merges those dictionaries...
+def dict_merge(first, second,
+         conflict_resolver=...):
+Relevant API
+Figure 1: A motivating example. Similarity-based retrieval
+method often struggles to retrieve relevant information.
+represents semantically similar content.
+represents func-
+tionally relevant content.
+represents the API invoked by
+the target function.
+dataflow analysis [11], repository-level semantic graph construc-
+tion [33], control-flow, data-dependence modeling [27], and API
+call chain prediction [28]. Meanwhile, agent-based pipelines further
+extend these capabilities through tool invocation, iterative retrieval,
+and feedback evaluation [10, 30, 48]. While these methods have
+significantly improved repository-level code generation, several
+challenges remain.
+Insufficient Relevance in Similarity-Based Retrieval. In
+the RAG framework, the identification of genuinely relevant con-
+text is a critical determinant of the generated code’s functional
+correctness. However, existing similarity-based retrieval methods
+[12, 14, 24] are typically employed to retrieve APIs that are textually
+or semantically similar, while struggling to capture functionally
+relevant information required for the generation requirement [37].
+As illustrated in Figure 1, a similarity-based retrieval approach
+(as indicated by the orange box content) identifies the function
+unique_append_list_resolver, whose functional summary is simi-
+lar to the generation requirement, but fails to retrieve the func-
+tionally relevant API, dict_merge (as indicated by the green box
+content). The functional summaries of unique_append_list_resolver
+and dict_merge both exhibit a degree of semantic similarity to the
+generation requirement, containing terms like key and dictionaries.
+However, dict_merge introduces terms in its summary that are se-
+mantically dissimilar to the requirement, such as recursively merges.
+Crucially, recursively merges is strongly functionally relevant to
+nested key mentioned in the generation requirement, as nested
+structures often require a recursive solution. Despite this strong
+functional link, these two terms are not close in the semantic space,
+consequently leading to retrieval failure.
+When the retrieved context exhibits superficial similarity but
+lacks genuine functional relevance, it often misguides the LLM,
+thereby degrading the final quality of the generated code. Although
+several structure-aware methods [4, 11, 32] attempt to mitigate
+this issue by incorporating dependency relationships or data-flow
+information, they still encounter difficulties in effectively assessing
+the practical relevance of the retrieved context.
+Lack of Repository-Level Understanding in Retrieval. Ex-
+isting methodologies also generally overlook the imperative need
+for understanding the repository-level code, which is pivotal for
+accurately retrieving relevant context. Failing to grasp the global
+repository structure and its functional interfaces during retrieval
+significantly increases the likelihood of retrieving irrelevant con-
+tent. For example, some existing approaches [14, 24] employ a
+generate-then-retrieve paradigm where the draft-generated code
+lacks prerequisite knowledge of the available repository’s function-
+alities. This fundamental oversight creates an erroneous starting
+point that severely misguides the subsequent retrieval phase, mak-
+ing it challenging to locate genuinely relevant code.
+To address these limitations, we propose RepoMind, a novel
+framework that advances repository-level code generation by lever-
+aging the repository’s documentation library for relevant context
+retrieval via LLM reasoning. Specifically, RepoMind begins by em-
+ploying the RepoDocs Agent to construct a hierarchical, multi-
+grained structured documentation (API-Doc, File-Doc, and Module-
+Doc) in a bottom-up manner, thereby providing the LLM with a
+rich background knowledge base for relevant API retrieval. Subse-
+quently, retrieval begins with a vector retriever to gather a set of
+similarity-based APIs, providing a preliminary retrieval direction
+for the subsequent relevance retrieval. Building on this initial direc-
+tion, the Reasoning-Retrieval Agent analyzes the coarse-grained
+Module-Doc descriptions to infer the specific sub-modules or files
+highly relevant to the generation requirement. The agent iteratively
+narrows the search scope, ultimately pinpointing the relevant set
+of APIs within the identified Python files. This approach, which
+mimics developer cognitive patterns, effectively overcomes the rel-
+evance shortcomings of traditional similarity-based retrieval. By
+continuously integrating repository structure and functionality
+into the retrieval process, RepoMind significantly boosts retrieval
+accuracy. Finally, by integrating both the functionally relevant API
+set and the semantically similar API set for code generation, Repo-
+Mind elevates the final quality of the generated code. We evaluate
+RepoMind on two widely-used repository-level code generation
+benchmarks, CoderEval [46] and DevEval [21], using three back-
+bone LLMs and conduct comprehensive experiments. The evalua-
+tion results demonstrate that RepoMind outperforms the baseline,
+achieving up to 13.50% relative improvement in Pass@1 score.
+In summary, the contributions of our work are as follows:
+356
+
+--- Physical page 3 ---
+
+RepoMind: Repo-Level Code Gen via LLM Reasoning over Structured Documentation
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+core
+…
+infrared
+common
+...enhances output management 
+by consolidating data 
+handling ...
+api.py
+...validates object compa-
+tibility with JSON format...
+This module enables the 
+integration of plugins into ...
+inspector
+utils
+…
+validators.py
+dict_utils.py
+…
+dict_merge
+ConflictResolver
+…
+...facilitating seamless 
+execution by confirming...
+...merging dictionaries 
+while effectively...
+... compliance with predefined 
+schemas for Ansible configurations...
+...dictionary operations, 
+streamlining...
+…is merge two dictionaries... 
+recursively merges...
+This class provides methods to 
+handle key conflicts...
+Figure 2: The process of developers leveraging repository documentation to perform hierarchical reasoning retrieval for the
+generation requirement in Figure 1.
+• We introduce RepoMind, a repository-level code genera-
+tion framework that leverages LLM reasoning over reposi-
+tory documentation. By integrating hierarchical repository
+knowledge and LLM-based retrieval to identify function-
+ally relevant contexts, RepoMind consequently improves the
+performance of repository-level code generation.
+• We introduce the RepoDocs Agent, which constructs multi-
+granularity repository documentation. The resulting struc-
+tured knowledge enables accurate context retrieval by pro-
+viding rich background information for understanding repos-
+itory functionality.
+• We introduce the Repository-Reasoning Agent, which per-
+forms LLM-based retrieval from coarse-grained modules to
+fine-grained APIs. This process mimics developers’ reason-
+ing process when navigating large repositories, effectively
+mitigating the limitations of pure similarity-based retrieval.
+• We conduct extensive experiments on two widely-used bench-
+marks, CoderEval [46] and DevEval [21], across three back-
+bone LLMs. The results show that RepoMind outperforms
+strong baselines, achieving up to 13.50% relative improve-
+ment in Pass@1, and demonstrating superior retrieval accu-
+racy and generation quality.
+2
+Preliminaries
+2.1
+Motivation Example
+In practical repository-level code development, a core challenge in
+efficiently and compliantly transforming a generation requirement
+into code lies in how to rapidly understand the repository structure
+and retrieve relevant context from massive information.
+Consequently, to effectively accomplish code generation, devel-
+opers must leverage repository documentation (e.g., README.md,
+module overviews) to hierarchically understand the repository.
+These documents provide critical information regarding the project
+structure and module functionalities, which is essential for rapidly
+retrieving the relevant API set. Developers employ a top-down
+exploration process: first, grasping the macro-architecture via doc-
+umentation; next, pinpointing the core module corresponding to
+the generation requirement; then, exploring the files of the module;
+and finally, locating the API set highly relevant to the requirement.
+As shown in Figure 2, documentation-driven reasoning yields the
+correct retrieval path: infrared →core →utils →dict_utils.py →
+dict_merge. This path is derived by iteratively leveraging reposi-
+tory documentation, such as recognizing merging dictionaries in
+dict_utils.py and recursively merges in function dict_merge, which is
+functionally relevant to the target function. Compared to similarity-
+based matching, this documentation-guided retrieval not only sig-
+nificantly improves retrieval accuracy but also provides a deeper
+understanding of the underlying repository structure during the
+retrieval process.
+Our research motivation is precisely focused on the documentation-
+guided, hierarchical, and reasoning-based retrieval paradigm, aim-
+ing to enhance the accuracy of API retrieval.
+2.2
+Repository-level Code Generation
+Prior to the advent of LLMs, code generation techniques have
+achieved significant breakthroughs, yet these advancements are
+limited to standalone code snippets. As the rapid development of
+LLMs has led to substantial improvements in both code generation
+capacity and context window length, research focus has shifted to-
+ward the more challenging task of repository-level code generation,
+thereby addressing the development needs of complex, real-world
+software projects.
+In this context, the RAG framework has been broadly adopted in
+the repository-level code generation methods. The repository-level
+code generation process can be formally formulated as follows:
+𝐶𝑜𝑑𝑒= Generate(𝑟, Retrieval(𝑟, Repository))
+(1)
+where Repository represents the given code repository, and r is
+the generation requirement of the target function. The function
+Retrieval (·) extracts relevant information from the Repository based
+on the generation requirement, while Generate (·) integrates the
+retrieved information with the original generation requirement and
+utilizes LLMs to generate the target code.
+The types of the retrieved information can be broadly classified
+into three categories: similar code, API, and context.
+Similar code. It refers to the similar code snippets retrieved
+from the same repository, based on the fundamental assumption
+357
+
+--- Physical page 4 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+Code Repository
+Generation 
+requirement 
+Retriever
+AST
+M
+F
+C
+File-Docs
+Module-Docs
+RepoDocs
+API-Database
+Similarity retrieval 
+results
+API-Database
+API-Docs
+RepoDocsAgent
+1.py
+2.py
+root/
+dir1
+Retrieve
+Generation 
+requirement 
+root/dir1
+3.py
+dir2
+Reasoning-
+Retrieval Agent
+Relevance 
+retrieval 
+results
+Generation 
+requirement 
+LLM
+Target Code
+(1) RepoDocs Construction
+(2) Similarity-Based Retrieval
+(3) LLM-Reasoning-based Retrieval
+(4) Code Generation
+Similarity 
+Retrieval
+ results
+Figure 3: Workflow of RepoMind.
+that these analogous pieces of code share stylistic, structural, or
+functional characteristics with the target code being generated.
+API retrieval. It focuses on identifying relevant APIs that should
+be invoked in the target code. The primary goal is to reduce code
+redundancy while simultaneously enabling customization and sup-
+porting complex functionality. Providing information on available
+APIs helps capture partial functionality within the overall genera-
+tion requirement, thereby improving code reusability and reducing
+implementation difficulty.
+Context. It refers to contextual information from the same file as
+the function requirement. It includes details such as library imports,
+class definitions, and method implementations. This information
+helps LLMs better understand the code style, reduce redundancy,
+and correctly interpret the target generation requirement.
+3
+Approach
+3.1
+Overview
+With the key insights presented in Section 2.1, we propose the
+RepoMind framework, which generates repository-level functions
+by leveraging an LLM-based reasoning process over the reposi-
+tory’s documentation library. As illustrated in Figure 3, RepoMind
+comprises four primary stages: RepoDocs Construction, Similarity-
+Based Retrieval, LLM-Reasoning-based Retrieval, and Code Gen-
+eration. In the RepoDocs Construction stage, we introduce the Re-
+poDocs Agent, which employs a bottom-up methodology to build
+RepoDocs, a multi-grained documentation library. This comprehen-
+sive library provides the reasoning foundation for the subsequent
+retrieval stage. Subsequently, RepoMind employs a vector retriever
+to gather a set of similarity-based APIs, providing a preliminary
+retrieval direction for the subsequent relevance retrieval. In the
+LLM-Reasoning-based Retrieval stage, we propose the Reasoning-
+Retrieval Agent, which leverages the previously constructed Re-
+poDocs and the similarity-based API set to perform LLM-guided
+reasoning. Its primary goal is to retrieve APIs that are functionally
+relevant to the generation requirement, rather than merely similar.
+Finally, both the functionally relevant API set and the semantically
+similar API set are integrated into a prompt, which is fed into the
+LLM to generate the target function.
+3.2
+RepoDocs Construction
+High-quality repository documentation is indispensable for the soft-
+ware development lifecycle. Such documentation significantly helps
+LLMs in better comprehending the repository structure and pro-
+vides a robust foundation for reasoning during the retrieval process,
+enabling them to make more accurate inference decisions when
+retrieving relevant APIs. Therefore, we propose RepoDocs Agent, a
+framework for generating high-quality repository documentation.
+It consists of DocsWriter, which generates the documentation con-
+tent, and DocsVerifier, which evaluates the quality of the generated
+documentation and provides revision suggestions. The construc-
+tion process of the RepoDocs Agent strictly adheres to a bottom-up
+manner: it initially generates fine-grained API descriptions (API-
+Doc), and subsequently aggregates the intra-file API descriptions to
+produce the file’s functional description (File-Doc). Furthermore, it
+recursively leverages the functional descriptions of all files and sub-
+directories within a directory1 to generate the module’s functional
+summary (Module-Doc). Thus, the RepoDocs are systematically
+constructed. The template of RepoDocs is illustrated in Figure 4.
+1In this paper, the module corresponds directly to the directory.
+358
+
+--- Physical page 5 ---
+
+RepoMind: Repo-Level Code Gen via LLM Reasoning over Structured Documentation
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+3.2.1
+Dependency Graph Construction. To achieve the generation
+of highly precise repository documentation, a comprehensive com-
+prehension of the dependency structure within the repository is a
+prerequisite. RepoDocs Agent initially performs Abstract Syntax
+Tree (AST) parsing on all source files across the repository. This
+systematic parsing facilitates the accurate identification and extrac-
+tion of code entities, specifically classes, methods, and functions,
+along with their interdependencies. These dependencies encompass
+function/method calls, class inheritance relationships, and attribute
+accesses. Subsequently, the extracted interdependencies are utilized
+to construct the code dependency graph for the repository.
+3.2.2
+API-Doc. The functionality exposed by a code entity is in-
+trinsically related not only to its source code but also to its callees.
+Furthermore, the functionality of a method is also influenced by
+its surrounding context, namely the class it belongs to. Beyond
+this, the callers of a code entity provide crucial clues regarding its
+precise usage and purpose. Consequently, RepoDocs Agent pre-
+pares a comprehensive context derived from the dependency graph
+constructed in the prior step for the DocsWriter, encompassing the
+source code of the target code entity, the callees, and the callers.
+For methods, the source code of the enclosing class is additionally
+provided. This rich context is used to guide the LLM in generating
+the precise API documentation. For distinct types of code entities,
+RepoDocs Agent structures the documentation content differently:
+Methods/Functions description includes a brief summary, detailed
+description, input parameters, output parameters, exceptions, and
+examples; Classes description comprises a brief summary, detailed
+description, constructor parameter descriptions, attributes, and ex-
+amples. Subsequently, the generated API description, along with
+the entity’s source code and its context, is fed to the DocsVerifier to
+rigorously assess its quality. Upon evaluation, the DocsVerifier ei-
+ther approves the API description or provides specific improvement
+suggestions to the DocsWriter for the next generation iteration.
+3.2.3
+File-Doc. Despite the generation of high-quality descriptions
+for the repository’s APIs, significant limitations persist in the re-
+trieval stage. In particular, the sheer quantity of APIs often prevents
+the inclusion of all API descriptions within the prompt context. Even
+as LLMs continue to support longer context, they may overlook
+critical details in extremely long contexts [26]. Furthermore, an
+extended context saturated with irrelevant or noisy information
+can become a source of interference.
+Consequently, there is an imperative need to further condense
+and abstract the functional descriptions of the APIs. To achieve
+this, the RepoDocs Agent utilizes all previously generated API-
+Docs within a Python file as the context for DocsWriter. DocWriter
+then produces a brief functional description for the file (File-Doc).
+Following this, the File-Doc is subjected to the same assessment
+and feedback mechanism via the DocsVerifier as in API-Doc con-
+struction. Finally, a large number of fine-grained API-Docs are
+condensed and abstracted into a medium-grained File-Doc.
+𝐹𝑖= DocsWriter(𝐴𝑖)
+(2)
+where 𝐹𝑖represents the 𝐹𝑖𝑙𝑒-𝐷𝑜𝑐corresponding to 𝑓𝑖𝑙𝑒𝑖, 𝐴𝑖=
+{𝐴𝑖1,,𝐴𝑖2, ...,𝐴𝑖𝑛} represents the set of all API-Doc for 𝑓𝑖𝑙𝑒𝑖and
+𝐴𝑖𝑗is the API-Doc of the 𝑗-th code entity in 𝑓𝑖𝑙𝑒𝑖.
+Root/dir1/file1.py.md
+# Python Code Analysis
+## Overall Code Functionality
+[Use clear and direct language to describe the file’s 
+main functions, key capabilities, and limitations, 
+helping users quickly assess its suitability.]
+## Class & Structure Analysis
+### Class API
+- Summary
+- Description
+- Parameters
+- Attributes
+- Example
+#### def method(self,arg1):
+- Summary
+- Description
+- Args
+- Returns
+- Raises
+- Example
+## Function Analysis
+### def funcA(arg1):
+- Summary
+- Description:
+- Args
+- Returns
+- Raises
+- Example
+File-Doc
+API-Doc
+root/dir1/dir.md
+# Python Code Analysis
+## Overall Code Functionality
+[Use clear and direct language to describe the module’s 
+main functions, key capabilities, and limitations, 
+helping users quickly assess its suitability.]
+Module-Doc
+Figure 4: The template of API-Doc, File-Doc, and Module-Doc
+in a markdown format.
+3.2.4
+Module-Doc. Although File-Doc summarizes the function-
+alities of the API-Docs, repositories comprising a large number of
+files can still increase the difficulty for the LLM to comprehend
+the repository. Consequently, the RepoDocs Agent is tasked with
+further compressing and abstracting the File-Doc. Specifically, the
+RepoDocs Agent employs a recursive process, commencing ab-
+straction from the deepest module layer. For any given module,
+RepoDocs Agent utilizes the functional descriptions of all its sub-
+modules and all direct files as the DocsWriter’s context to generate
+the module’s concise functional description (Module-Doc). Analo-
+gous to the preceding stage, this description is then subjected to the
+DocsVerifier’s assessment and feedback mechanism to determine
+the necessity of subsequent generation iterations. This mechanism
+effectively condenses and abstracts the medium-grained File-Doc
+into the coarse-grained Module-Doc.
+Ultimately, the RepoDocs Agent completes the bottom-up con-
+struction of the comprehensive repository documentation library,
+RepoDocs. Furthermore, the API-Docs are isolated to function as
+an independent retrieval database, API-Database, the specific role
+of which will be detailed in the section 3.3.
+359
+
+--- Physical page 6 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+3.3
+Similarity-Based Retrieval
+To mitigate the inherent ambiguity in the generation requirement,
+similarity retrieval is employed to secure contextual information.
+This information provides an initial retrieval direction and implicit
+semantic constraints for the subsequent retrieval process detailed
+in Section 3.4. Specifically, for every API, we extract and concate-
+nate the brief summary and the detailed description from API-Doc
+to form the API-Database entries. Subsequently, the generation
+requirement is encoded into a representation vector using the same
+pre-trained model applied for encoding API descriptions in the API-
+Database. API retrieval is then performed using a cosine similarity
+score to yield the top-K most similar APIs from the API-Database
+for the generation requirement.
+𝑆𝐴= Retriever(𝑟, API-Database)
+(3)
+where r is the generation requirement, API-Database represents
+the retrieval library where each entry is a brief API description,
+and SA = {𝑠𝑎1, . . . ,𝑠𝑎𝐾} represents the set of 𝐾APIs that have the
+highest similarity score to the functional description 𝑟.
+3.4
+LLM-Reasoning-based Retrieval
+Following the RepoDocs construction and similarity-based retrieval,
+RepoMind proceeds to precisely simulate the developer’s program-
+ming process. Since the abstract, top-level Module-Doc may lack
+obvious relevance to the generation requirement at the beginning of
+retrieval, we utilize the paths of the similarity-based API set 𝑆𝐴as
+preliminary retrieval guidance. With this guidance, the Reasoning-
+Retrieval Agent performs hierarchical retrieval of relevant APIs
+within the RepoDocs.
+3.4.1
+Tools Design for RepoDocs Exploration. To facilitate effec-
+tive interaction between the Reasoning-Retrieval Agent and Re-
+poDocs, we designed two dedicated tools for its operation: ex-
+plore_folder_structure and explore_api_file.
+explore_folder_structure: Inspired by how programmers typi-
+cally consult Readme.md to identify the appropriate module, the
+Reasoning-Retrieval Agent invokes this tool to retrieve the con-
+cise Module-Doc and File-Doc of all subdirectories and direct files
+within a specified directory path. The results are returned in a di-
+rectory tree structure. The usage pattern of this tool is formatted
+as: explore_folder_structure(dir_path)
+explore_api_file: After identifying the relevant files, the sub-
+sequent step is to pinpoint the specific APIs. To achieve this, the
+Reasoning-Retrieval Agent invokes this tool to retrieve all API-
+Doc for a given Python file, with the result returned in Mark-
+down format. The usage pattern of this tool is formatted as: ex-
+plore_api_file(file_path)
+3.4.2
+Reasoning-Retrieval Agent. Subsequently, RepoMind employs
+the LLM’s reasoning capability to retrieve APIs with high relevance
+to the generation requirement. Given the context limitation that
+precludes using all API descriptions as context for LLM inference,
+the Reasoning-Retrieval Agent leverages the inherent hierarchical
+structure of the code repository to perform a top-down retrieval.
+It begins by utilizing coarse-grained Module-Doc to infer and de-
+termine which sub-modules or direct files are relevant to the gen-
+eration requirement, ultimately locating the core APIs within the
+identified files. Concurrently, the Agent gains a holistic understand-
+ing of the repository’s structure and functionality throughout the
+retrieval process.
+Retrieval Process. The retrieval process is initiated by using
+the top_K similarity-based retrieval results 𝑆𝐴, along with their
+corresponding API paths and the generation requirements as a part
+of the prompt to provide an initial retrieval direction for the LLM.
+Subsequently, it performs top-down reasoning and retrieval based
+on the repository’s inherent hierarchical structure. Specifically,
+the Reasoning-Retrieval Agent invokes the explore_folder_structure
+tool on the root directory to obtain the tree structure and concise
+functionalities; then, utilizing the LLM’s reasoning capability to
+determine which subdirectories or files are likely relevant to the
+generation requirement. If the determination points to a directory,
+the Agent continues the downward exploration by iteratively in-
+voking explore_folder_structure tool. If a Python file is identified,
+the Agent invokes explore_api_file to acquire all corresponding API-
+Docs within the file. These API-Docs are then provided as context,
+thereby successfully filtering the repository’s all API down to a
+small set of API within a few Python files, drastically reducing the
+context length. Finally, the powerful reasoning capacity of the LLM
+is leveraged to select the core API set that is highly relevant to the
+generation requirement.
+Evaluate the retrieval Results. Following the retrieval of the
+relevant API set, the Reasoning-Retrieval Agent executes a post-
+evaluation process on the results. Specifically, this evaluation in-
+volves two key aspects: first, a secondary filtering is performed by
+instructing the LLM to review the direct relevance of the retrieved
+APIs to the generation requirements; and second, the accuracy of
+the API paths is verified and corrected. Finally, the retrieval process
+concludes by presenting the refined and verified API set 𝑅𝐴.
+Through the top-down reasoning mechanism, the Reasoning-
+Retrieval Agent achieves a holistic understanding of the reposi-
+tory’s structure and functionality. This process leverages the LLM’s
+powerful inference ability to retrieve the key APIs that are truly
+relevant (rather than merely similar) from the massive API data-
+base. Crucially, due to the inherent reasoning capabilities of the
+LLM, this retrieval process also exhibits interpretability, a feature
+fundamentally lacking in traditional vector retrieval. The retrieval
+outcome is therefore not merely a list of similarity scores, but rather
+a complete chain of reasoning that explains why the APIs were
+selected.
+3.5
+Code Generation
+Finally, combining the relevance-based and similarity-based APIs,
+we place all retrieved code before the contextual information and
+the generation requirement, thereby constructing the complete
+prompt, which is then fed into the LLM to generate the final code.
+𝑐= LLM(𝑅𝐴,𝑆𝐴,𝑟,𝑐𝑡)
+(4)
+where 𝑅𝐴= {𝑟𝑎1, . . . ,𝑟𝑎𝑡} is the set of APIs retrieved in Section
+3.4, 𝑆𝐴= {𝑠𝑎1, . . . ,𝑠𝑎𝐾} is the set of APIs retrieved in Section 3.3, r
+is the generation requirement, ct is the contextual information and
+the 𝑐is the target code that satisfies the generation requirement.
+360
+
+--- Physical page 7 ---
+
+RepoMind: Repo-Level Code Gen via LLM Reasoning over Structured Documentation
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Table 1: Overall performance of different methods on the CoderEval and DevEval datasets in terms of the Pass@1.
+Dataset
+Method
+Backbone Model
+GPT-4o-Mini
+DeepSeek-V3
+Qwen3-235B-A22B
+CoderEval
+SimpleRAG
+39.13
+48.79
+43.00
+RepoCoder
+37.68
+50.72
+44.44
+DRACO
+40.10
+47.34
+41.06
+CodeAgent
+27.54
+39.13
+33.82
+RLCoder
+38.16
+46.86
+40.58
+AllianceCoder
+41.02
+51.69
+45.41
+REPOSCOPE
+44.93
+59.42
+49.28
+RepoMind
+47.34
+56.04
+52.17
+DevEval
+SimpleRAG
+22.61
+28.53
+21.81
+RepoCoder
+20.84
+28.93
+22.96
+DRACO
+25.26
+32.09
+29.39
+CodeAgent
+15.33
+25.89
+21.70
+RLCoder
+19.69
+27.90
+22.39
+AllianceCoder
+33.98
+46.15
+39.55
+REPOSCOPE
+26.18
+35.82
+30.02
+RepoMind
+37.37
+48.34
+44.89
+4
+Evaluation
+4.1
+Research Questions
+• RQ1: How effective is RepoMind in repository-level code
+generation?
+• RQ2: To what extent do the key components of RepoMind
+contribute to its performance?
+• RQ3: How effective is the impact of different types of API
+retrieval results on repository-level code generation?
+• RQ4: How effectively does the RepoDocs Agent enhance
+the retrieval’s effectiveness?
+• RQ5: Can RepoMind understand the repository when re-
+trieving?
+4.2
+Baselines
+We select several representative repository-level code generation
+methods, including the current state-of-the-art, as baselines for
+comparison with RepoMind.
+• SimpleRAG. It retrieves a fixed set of similar code snippets
+according to similarity score and directly incorporates them
+into the prompt for one-shot generation.
+• RepoCoder [47]. It is a retrieval-augmented framework for
+repository-level code completion that integrates similarity-
+based retrieval with LLM generation in an iterative manner.
+• DRACO [11]. It is a repository-level code completion method
+that constructs a repository-specific context graph through
+extended dataflow analysis and enhances prompts by inte-
+grating structurally relevant background knowledge.
+• CodeAgent [48]. It is an agent-based framework that im-
+proves repository-level code generation by equipping LLMs
+with external programming tools.
+• RLCoder [41]. It is a reinforcement learning–based frame-
+work for repository-level code completion that optimizes
+the retriever’s behavior using perplexity feedback.
+• AllianceCoder [14]. It is a novel context-integrated method
+that leverages Chain-of-Thought (CoT) prompting to decom-
+pose requirements and retrieve APIs via semantic descrip-
+tions according to the decomposed requirements.
+• REPOSCOPE2 [28]. It is a novel framework leveraging call
+chain-aware multi-view context for repository-level code
+generation.
+4.3
+Datasets and Metrics
+We conduct experiments in repo-level function generation tasks
+using two widely adopted benchmarks:
+• CoderEval [46]. It consists of 230 Python and 230 Java tasks
+from real-world open-source projects. We use the Python
+subset. Each task contains a function signature, a function
+description, and several unit tests to evaluate the functional
+correctness of the generated code. Due to incorrect file_path
+entries in some samples, we exclude those samples, resulting
+in a total of 207 samples.
+• DevEval [21]. It is designed to evaluate LLM’s code gen-
+eration abilities in real-world repositories, which includes
+1,874 samples from 117 repos. Due to the presence of sam-
+ples whose reference solutions fail to pass the provided test
+suites and samples with incorrect metadata, we exclude those
+samples, resulting in a final dataset of 1,742 samples.
+We evaluate RepoMind’s functional correctness using the Pass@1
+metric [9], as real-world scenarios typically focus on the quality of
+the single generated code. A generated code is considered successful
+only if it passes all test cases.
+2REPOSCOPE did not release its code, so the experimental data was sourced from the
+original paper, and comparisons for RQ could not be performed.
+361
+
+--- Physical page 8 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+4.4
+Implementation Details
+In all conducted experiments, we utilize GPT-4o-Mini [19], Deepseek-
+V3 [25], and Qwen3-235B-A22B [43] as our backbone LLMs, which
+can be accessed via their respective online APIs. For RepoDocs
+Agent, we only use GPT-4o-Mini as the backbone LLM. Except for
+the temperature parameter, which is set to 0.2 in RepoDocs Agent,
+1.0 in Reasoning-Retrieval Agent, and 0.2 in code generation, all
+other decoding parameters are kept at their default values. We re-
+trieve 5 APIs in the Similarity-based Retrieval stage and up to 5
+APIs3 in the LLM-Reasoning-based Retrieval stage. The final API
+set is formed by filling the LLM-Reasoning results with APIs from
+the Similarity-Based stage, ensuring a total of 5 APIs. The embed-
+ding model (retriever) varies across methods: RLCoder employs a
+custom fine-tuned version of UniXCoder [15], while both Alliance-
+Coder and RepoMind rely on the pre-trained UniXCoder. All other
+baseline methods employ bge-small-en-v1.5 [31].
+5
+Results and Analysis
+5.1
+RQ1: How effective is RepoMind in
+repository-level code generation?
+To evaluate the effectiveness of RepoMind, we conduct experiments
+using three LLM backbone models on the CoderEval [46] and DevE-
+val [21]. As illustrated in Table 1, our method consistently achieved
+the highest Pass@1 scores across all backbone models, except for
+Deepseek-V3 on CoderEval, where it is surpassed by REPOSCOPE.
+Notably, among the three LLM backbone models, Qwen3-235B-
+A22B yielded the highest overall gains on both datasets, achieving
+improvements of 5.86% in CoderEval and 13.50% in DevEval. These
+results strongly confirm that RepoMind effectively enhances LLM
+performance in repository-level code generation by providing an
+API set that is more relevant to the generation requirement. More-
+over, GPT-4o-Mini also achieves significant improvements on both
+datasets. While Deepseek-V3 demonstrated a notable 4.75% im-
+provement on DevEval, its performance on CoderEval decreased
+by 5.69% relative to REPOSCOPE. We hypothesize that this perfor-
+mance discrepancy stems from the depth of the repository hierarchy.
+Deepseek-V3 tends to terminate its function-calling sequence pre-
+maturely in the deep hierarchy of CoderEval, which prevents it from
+fully exploiting the repository documentation for complete retrieval,
+consequently limiting its code generation performance. Conversely,
+the shallower repository structure of DevEval allows Deepseek-V3
+to effectively explore the repository, leading to superior retrieval
+results. Overall, these results demonstrate that RepoMind, by uti-
+lizing hierarchical documentation and LLM reasoning to retrieve
+highly relevant APIs and fusing them with similarity APIs, effec-
+tively enhances the performance of LLMs in repository-level code
+generation tasks.
+5.2
+RQ2: To what extent do the key components
+of RepoMind contribute to its performance?
+To evaluate the effectiveness of each component in RepoMind, we
+conduct an ablation study on the CoderEval using three backbone
+models. Specifically, our configuration involves individually re-
+moving critical information and components: (1) Excluding Folder
+3The result of the LLM-Reasoning-Based Retrieval stage is typically fewer than 5 APIs.
+Table 2: Ablation study results on CoderEval.
+Model
+Method
+Pass@1
+GPT-4o-Mini
+RepoMind
+47.34
+w/o AF
+46.38
+w/o FD
+43.96
+w/o RRA
+42.03
+w/o SAG
+43.00
+Deepseek-V3
+RepoMind
+56.04
+w/o AF
+54.11
+w/o FD
+52.66
+w/o RRA
+53.14
+w/o SAG
+49.76
+Qwen-235B-A22B
+RepoMind
+52.17
+w/o AF
+49.28
+w/o FD
+50.72
+w/o RRA
+49.76
+w/o SAG
+50.72
+Figure 5: Performance Comparison of RepoMind with
+similarity-based and LLM-based reasoning API Retrieval.
+Descriptions (w/o FD): We remove the File-Doc and Module-Doc
+content, retaining only the raw file and directory names returned
+by the 𝑒𝑥𝑝𝑙𝑜𝑟𝑒_𝑓𝑜𝑙𝑑𝑒𝑟_𝑠𝑡𝑟𝑢𝑐𝑡𝑢𝑟𝑒tool, (2) Excluding API Files (w/o
+AF): We remove the structured API-Doc, retaining only the raw
+Python source code returned by the 𝑒𝑥𝑝𝑙𝑜𝑟𝑒_𝑎𝑝𝑖_𝑓𝑖𝑙𝑒tool, (3) Ex-
+cluding the Reasoning-Retrieval Agent (w/o RRA): This configura-
+tion reduces RepoMind to a conventional similarity-based retrieval
+approach, (4) Excluding Similarity API set Guidance (w/o SAG): We
+remove the Similarity API Set from the prompt of the Reasoning-
+Retrieval Agent, while they remain included in the final context
+used for code generation. As illustrated in Table 2, the results con-
+sistently indicate that eliminating any component leads to a drop
+in the Pass@1 score, thereby confirming the necessity of each
+component for the overall performance enhancement. Notably, for
+GPT-4o-Mini and Deepseek-V3, removing the file and module func-
+tional descriptions (w/o FD) results in the performance degradation
+of 7.14% and 6.03%, respectively. This suggests that providing the
+structural information effectively helps the models identify rele-
+vant files and modules. Furthermore, removing API-Docs (w/o AF)
+362
+
+--- Physical page 9 ---
+
+RepoMind: Repo-Level Code Gen via LLM Reasoning over Structured Documentation
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+leads to performance degradation, demonstrating the critical role
+of structured API-Docs in the precise selection of APIs. Moreover,
+the performance of all LLMs drops significantly when removing the
+Similarity API set Guidance from the Reasoning-Retrieval Agent
+(w/o SAG). This indicates that similar API paths play an important
+role in helping the agent retrieve truly relevant APIs by providing
+an initial search direction. This effectively mitigates the challenge
+arising from the lack of direct correspondence between the highly
+abstract top-level Module-Docs and the generation requirement
+at the beginning of retrieval. Finally, the decline in performance
+observed upon removing the Reasoning-Retrieval Agent (w/o RRA)
+further validates the overall effectiveness of our reasoning-based
+retrieval method leveraging repository documentation.
+5.3
+RQ3: How effective is the impact of different
+types of API retrieval results on
+repository-level code generation?
+RepoMind employs a hybrid strategy that combines relevance re-
+trieval results derived from LLM-based reasoning retrieval with sim-
+ilarity retrieval results obtained from similarity-based retrieval. To
+validate this approach, we investigate the individual and combined
+impact of these two types of retrieval results on repository-level
+code generation performance. Specifically, we conduct code gener-
+ation using the relevant API set and the similar API set separately
+as context. The former, generated by the LLM, varied in size but
+is limited to a maximum of five APIs, while the latter consistently
+selects the top-5 most similar APIs.
+As shown in Figure 5, relying solely on either retrieval method
+leads to a significant performance degradation. The majority of the
+performance decline is attributable to using only similarity retrieval
+results, with the largest relative drop reaching 11.22%. This suggests
+the inherent limitation of similarity-based approaches, which often
+fail to retrieve APIs that are genuinely relevant to the functional
+requirements. Moreover, performance also decreased when using
+only relevance retrieval results, mainly due to two reasons: first, it
+cannot guarantee the retrieval of all necessary APIs; and second,
+even when relevant APIs are retrieved, the challenge of composing
+and utilizing them correctly to meet the requirements remains.
+In contrast, combining both retrieval results effectively compen-
+sates for these individual weaknesses: relevance retrieval provides
+functionally relevant APIs, while similarity retrieval contributes
+code templates and implementation details for addressing similar
+requirements, collectively enhancing RepoMind’s performance in
+repository-level code generation.
+5.4
+RQ4: How effectively does the RepoDocs
+Agent enhance the retrieval’s effectiveness?
+Since the repository documentation, specifically the API-Doc, con-
+structed by the RepoDocs Agent is independently available, it can
+be seamlessly integrated with other similarity-based API retrieval
+methods to achieve enhanced performance. AllianceCoder [14]
+constructs its API retrieval database by only considering the func-
+tion under analysis, while ignoring other dependent code entities.
+Therefore, we replace AllianceCoder’s API retrieval database with
+our API-Database mentioned in Section 3.3. As shown in Table 3,
+the Pass@1 score of AllianceCoder consistently improves across all
+Table 3: Evaluation of integrating the RepoDocs with Al-
+lianceCoder on CoderEval.
+Model
+Method
+Pass@1
+GPT-4o-Mini
+AllianceCoder
+41.02
++RepoDocs
+43.00
+Deepseek-V3
+AllianceCoder
+51.69
++RepoDocs
+52.66
+Qwen-235B-A22B
+AllianceCoder
+45.41
++RepoDocs
+48.31
+LLMs with our API-Database, achieving up to a 6.39% relative gain.
+This result further demonstrates the significant effectiveness of Re-
+poDocs Agent in generating high-quality, context-aware repository
+documentation.
+5.5
+RQ5: Can RepoMind understand the
+repository when retrieving?
+To evaluate RepoMind’s ability to comprehend the repository dur-
+ing the retrieval process and thereby enhance result relevance, we
+conduct a comparative analysis. AllianceCoder employs CoT to
+decompose the generation requirement into detailed implementa-
+tion steps, subsequently generating API descriptions based on the
+steps, and finally retrieving repository APIs similar to the generated
+descriptions. Crucially, during the decomposition and description
+generation phases, AllianceCoder only relies on the LLM’s internal
+knowledge, neglecting repository-specific information. Conversely,
+RepoMind utilizes the initial generation requirement as context, en-
+abling the Reasoning-Retrieval Agent to invoke tools that interact
+with the repository’s documentation library. This allows the agent
+to retrieve functional descriptions of Python files and modules in
+the repository, dynamically adjusting the retrieval direction based
+on the repository structure and module functionality. As shown
+in Table 1 and Table 3, even when substituting AllianceCoder’s
+original retrieval library with our high-quality API-Database, Re-
+poMind consistently outperforms AllianceCoder across all three
+backbone models, achieving gains of 10.09%, 6.42%, and 8.00%, re-
+spectively. This gap strongly suggests that RepoMind’s retrieval is
+guided by an inherent understanding of the repository structure,
+which significantly boosts the relevance of the retrieval results.
+6
+Discussion
+6.1
+Case study
+To intuitively demonstrate the effectiveness of RepoMind, we pro-
+vide a concrete example in Figure 6 comparing the retrieval results
+of RepoMind against AllianceCoder and a purely similarity-based
+API retrieval method. In AllianceCoder, decomposing the require-
+ment led to the retrieval of 10 APIs, but only two, 𝑖𝑠_𝑓𝑜𝑙𝑑𝑒𝑟and
+𝑥𝑚𝑙_𝑓𝑖𝑙𝑒𝑠_𝑙𝑖𝑠𝑡, are relevant to the generation requirement, conse-
+quently introducing a substantial amount of irrelevant code. Con-
+versely, the similarity-based API retrieval method, which selects
+the top-5 APIs based on cosine similarity score, only yields the
+function _𝑔𝑟𝑜𝑢𝑝_𝑓𝑖𝑙𝑒𝑠_𝑏𝑦_𝑥𝑚𝑙_𝑓𝑖𝑙𝑒𝑛𝑎𝑚𝑒as genuinely invokable
+363
+
+--- Physical page 10 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+# scieloorg---packtools/packtools/sps/models/packages.py
+def _explore_folder(folder):
+  """
+  Get packages' data from folder
+  Groups files by their XML basename and returns data in dict format.
+  Parameters: folder : str Folder of the package
+  Returns: dict
+  """
+  if file_utils.is_folder(folder):
+    data = _group_files_by_xml_filename(folder,
+      file_utils.xml_files_list(folder),
+      file_utils.files_list(folder),
+Generation requirement & 
+Target Function
+def _group_files_by_xml_filename(source, xmls, files): 
+  """  Group files by their XML basename 
+  Groups files by their XML basena
+  ...
+Similarity-based API retrieval
+Relevant API: 1/5
+4 irrelevant APIs omitted
+def is_folder(source):
+  return os.path.isdir(source)
+def xml_files_list(path):
+  """  Return the XML files found in `path`  """  
+  return (f for f in os.listdir(path) if f.endswith(".xml"))
+def file_path(self, file_path):
+  if file_utils.is_folder(self._source):
+ ...
+AllianceCoder
+Relevant API: 2/10
+7 irrelevant APIs omitted
+RepoMind
+def is_folder(source):
+  return os.path.isdir(source)
+def xml_files_list(path):
+  """  Return the XML files found in `path`  """  
+  return (f for f in os.listdir(path) if f.endswith(".xml"))
+def files_list(path):
+  return os.listdir(path)
+def _group_files_by_xml_filename(source, xmls, files): 
+  """  Group files by their XML basename. Groups files by their XML ...
+Relevant API: 4/5
+1 irrelevant APIs omitted
+Figure 6: An example of the APIs retrieved by AllianceCoder,
+Similarity-based API retrieval, and RepoMind.
+by the target function. In contrast, RepoMind, leveraging reposi-
+tory comprehension derived from documentation and LLM-based
+reasoning, not only accurately retrieves all relevant functions but
+also minimizes the number of irrelevant APIs. Consequently, this
+precise retrieval mechanism enables RepoMind to achieve superior
+performance in repository-level code generation tasks.
+6.2
+Threats to Validity
+Threats to internal validity stem from the generalizability of
+our method and findings. Although RepoMind demonstrates strong
+performance on Python-based datasets, and its core mechanism
+is inherently programming-language agnostic, it remains uncer-
+tain whether its effectiveness can be extended to other datasets
+or programming languages. We leave this exploration to future
+work. Due to computational budget constraints, our evaluation is
+limited to a representative set of LLMs. Some models not included
+in this study may potentially outperform those we evaluate. We
+will continue to monitor the developments in this field and are open
+to incorporating other advanced models in future work.
+Threats to external validity relate to the potential data leakage
+from the LLM’s pre-training corpus. Although our datasets are
+widely used in prior work and published in 2024, some repository
+code may have been included in the pretraining data of evaluated
+LLMs. In the future, dynamically evolving benchmarks could be
+investigated to mitigate this threat.
+7
+Related Work
+7.1
+Code Summarization
+High-quality code summaries are crucial for effective code retrieval
+as well as for repository-level code generation tasks. Consequently,
+code summarization has been extensively studied by researchers.
+Pre-trained encoder-only models such as GraphCodeBERT [16] and
+UniXCoder [15] introduced bi-modal and code-specific structure-
+aware learning, while encoder-decoder models like CodeT5 [40]
+unified code generation and summarization. CLCoSum [17] fur-
+ther leveraged data augmentation and curriculum learning [3] to
+enhance code summarization performance. RBCoSum [8] incor-
+porated the generated Chain Of Comments as auxiliary interme-
+diate information for the model to bridge the gap between code
+and summaries. More recently, LLMs such as StarCoder [22] and
+CodeLlama [34] have demonstrated powerful zero-shot summa-
+rization capabilities. Code summarization granularity has gradu-
+ally shifted from the method-level to the file-level. SparseCoder
+[39] introduces an identifier-aware sparse transformer to handle
+file-level summarization. However, these methods typically lack
+repository-level context, dependency awareness, and collaboration.
+Consequently, approaches such as DocAgent [44] and RepoAgent
+[29] have emerged, which utilize multi-agent to analyze complex
+dependencies within code repositories for code summarization. Nev-
+ertheless, these methods remain constrained to the API granularity
+and do not generate the structure-aware documentation required
+to capture the repository’s architecture. Therefore, we propose the
+RepoDocs Agent to generate summaries at three granularities fol-
+lowing the repository structure. This approach provides a more
+comprehensive summarization that better aligns with the actual
+documentation requirements of a repository.
+7.2
+Repository-level Code Generation
+Repository-level code generation has garnered increasing atten-
+tion in recent years due to its closer alignment with real-world
+software development. This growing interest has stimulated the
+introduction of diverse datasets [20, 21, 46], further accelerating the
+field’s development. To tackle the challenge of integrating extensive
+repository knowledge within the limited context window of LLM,
+HCP [49] employs hierarchical context pruning to fit the entire
+codebase into the context. The predominant methodology relies on
+RAG techniques [13] to retrieve relevant code from the repository.
+Early methods [35, 47] used retrievers to identify code snippets
+most similar to the generation context and adopted an iterative
+retrieval-then-generation framework. Additionally, AllianceCoder
+[14] utilizes the LLM to generate API functional descriptions as
+queries to retrieve relevant APIs within the repository.
+364
+
+--- Physical page 11 ---
+
+RepoMind: Repo-Level Code Gen via LLM Reasoning over Structured Documentation
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+However, code is not plain text since its intrinsic structural depen-
+dency relationships encapsulate rich semantic information. Conse-
+quently, many studies have utilized graph structures to deeply rep-
+resent the complex dependency relationships within the repository.
+Among them. DRACO [11] identifies local import information by
+performing dataflow analysis. Repohyper [33] constructs a method-
+level graph to compute node relevance scores for retrieval, while
+GraphCoder [27] analyzes finer code-line granularity control-flow
+and dependencies. REPOSCOPE [28] proposes building a reposi-
+tory structural semantic graph and a call chain prediction method.
+Despite achieving partial gains in generation performance, these
+methods still fall short in fully leveraging program structural seman-
+tics. Moreover, similarity-based retrieval methods cannot always
+successfully identify the most relevant information. This limita-
+tion has prompted some works to employ Reinforcement Learning
+to improve the accuracy of retrieving information [36, 41] or use
+selective retrieval to minimize unnecessary retrieval [1, 42].
+More recently, Agent-based methods [2, 10, 50] have received
+increasing attention due to their strong performance in repository-
+level code generation. CodeAgent [48] investigates the integration
+of tool-calling mechanisms, allowing the LLM to determine retrieval
+targets. LingmaAgent [30] combines Monte Carlo Tree Search with
+LLM-based evaluation to identify the most relevant snippets.
+However, enabling the LLM to directly participate in retrieving
+relevant APIs remains a challenging problem. In contrast to existing
+approaches, RepoMind directly provides the LLM with repository
+structure and documentation, empowering the model to leverage
+the powerful reasoning capability for an in-depth analysis of the
+repository, rather than relying solely on simple similarity matching,
+thereby achieving precise retrieval of relevant APIs.
+8
+Conclusion
+This paper introduces RepoMind, a novel framework for repository-
+level code generation. It operates by constructing a comprehensive
+repository documentation library and utilizing LLM-based reason-
+ing for relevant API retrieval. RepoMind introduces the RepoDocs
+Agent to construct multi-granularity, hierarchical documentation,
+establishing a rich knowledge base for understanding repository
+functionality. Furthermore, RepoMind incorporates the Repository-
+Reasoning Agent, which simulates developer behavior to perform
+layer-by-layer exploratory searches and effectively retrieve rel-
+evant APIs. By combining similarity-based and relevance-based
+retrieval results, RepoMind generates code that meets functional
+requirements. Extensive experiments demonstrate that RepoMind
+achieves state-of-the-art performance on major repository-level
+code generation benchmarks.
+Acknowledgments
+This research is supported by the Science and Technology Planning
+Project of Guangdong Province (2025B0101120003), the Guangdong
+Provincial Fund for Basic and Applied Basic Research—Regional
+Joint Fund Project (Key Project) (2023B1515120078), National Natu-
+ral Science Foundation of China (62476097, 62402185), Guangdong
+Provincial Natural Science Foundation for Outstanding Youth Team
+Project (2024B1515040010), the Fundamental Research Funds for
+the Central Universities, South China University of Technology
+(x2rjD2250190), the Fundamental Research Funds for the Central
+Universities (2025ZYGXZR064).
+References
+[1] Ingeol Baek, Hwan Chang, Byeongjeong Kim, Jimin Lee, and Hwanhee Lee.
+2024. Probing-rag: Self-probing to guide language models in selective document
+retrieval. arXiv preprint arXiv:2410.13339 (2024).
+[2] Ramakrishna Bairi, Atharv Sonwane, Aditya Kanade, Vageesh D C, Arun Iyer,
+Suresh Parthasarathy, Sriram Rajamani, Balasubramanyan Ashok, and Shashank
+Shet. 2024. Codeplan: Repository-level coding using llms and planning. Proceed-
+ings of the ACM on Software Engineering 1, FSE (2024), 675–698.
+[3] Yoshua Bengio, Jérôme Louradour, Ronan Collobert, and Jason Weston. 2009.
+Curriculum learning. In Proceedings of the 26th annual international conference
+on machine learning. 41–48.
+[4] Zhangqian Bi, Yao Wan, Zheng Wang, Hongyu Zhang, Batu Guan, Fangxin Lu,
+Zili Zhang, Yulei Sui, Hai Jin, and Xuanhua Shi. 2024. Iterative refinement of
+project-level code context for precise code generation with compiler feedback.
+arXiv preprint arXiv:2403.16792 (2024).
+[5] Egor Bogomolov, Aleksandra Eliseeva, Timur Galimzyanov, Evgeniy Glukhov,
+Anton Shapkin, Maria Tigina, Yaroslav Golubev, Alexander Kovrigin, Arie
+Van Deursen, Maliheh Izadi, et al. 2024. Long code arena: a set of benchmarks
+for long-context code models. arXiv preprint arXiv:2406.11612 (2024).
+[6] Tuan-Dung Bui, Duc-Thieu Luu-Van, Thanh-Phat Nguyen, Thu-Trang Nguyen,
+Son Nguyen, and Hieu Dinh Vo. 2024. Rambo: Enhancing rag-based repository-
+level method body completion. arXiv preprint arXiv:2409.15204 (2024).
+[7] Liuwen Cao, Yi Cai, Jiexin Wang, Hongkui He, and Hailin Huang. 2024. Beyond
+code: Evaluate thought steps for complex code generation. In Proceedings of
+the 2024 Joint International Conference on Computational Linguistics, Language
+Resources and Evaluation (LREC-COLING 2024). 2296–2306.
+[8] Liuwen Cao, Hongkui He, Hailin Huang, Jiexin Wang, and Yi Cai. 2025.
+Rethinking-based Code Summarization with Chain of Comments. In Proceedings
+of the 31st International Conference on Computational Linguistics. 3043–3056.
+[9] Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde
+De Oliveira Pinto, Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph,
+Greg Brockman, et al. 2021. Evaluating large language models trained on code.
+arXiv preprint arXiv:2107.03374 (2021).
+[10] Zhaoling Chen, Xiangru Tang, Gangda Deng, Fang Wu, Jialong Wu, Zhiwei
+Jiang, Viktor Prasanna, Arman Cohan, and Xingyao Wang. 2025. Locagent:
+Graph-guided llm agents for code localization. arXiv preprint arXiv:2503.09089
+(2025).
+[11] Wei Cheng, Yuhan Wu, and Wei Hu. 2024. Dataflow-guided retrieval augmen-
+tation for repository-level code completion. arXiv preprint arXiv:2405.19782
+(2024).
+[12] Aryaz Eghbali and Michael Pradel. 2024.
+De-Hallucinator: Mitigating LLM
+Hallucinations in Code Generation Tasks via Iterative Grounding. arXiv preprint
+arXiv:2401.01701 (2024).
+[13] Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yixin
+Dai, Jiawei Sun, Haofen Wang, and Haofen Wang. 2023. Retrieval-augmented
+generation for large language models: A survey. arXiv preprint arXiv:2312.10997
+2, 1 (2023).
+[14] Wenchao Gu, Juntao Chen, Yanlin Wang, Tianyue Jiang, Xingzhe Li, Mingwei
+Liu, Xilin Liu, Yuchi Ma, and Zibin Zheng. 2025. What to Retrieve for Effective
+Retrieval-Augmented Code Generation? An Empirical Study and Beyond. arXiv
+preprint arXiv:2503.20589 (2025).
+[15] Daya Guo, Shuai Lu, Nan Duan, Yanlin Wang, Ming Zhou, and Jian Yin. 2022.
+Unixcoder: Unified cross-modal pre-training for code representation. arXiv
+preprint arXiv:2203.03850 (2022).
+[16] Daya Guo, Shuo Ren, Shuai Lu, Zhangyin Feng, Duyu Tang, Shujie Liu, Long
+Zhou, Nan Duan, Alexey Svyatkovskiy, Shengyu Fu, et al. 2020. Graphcodebert:
+Pre-training code representations with data flow. arXiv preprint arXiv:2009.08366
+(2020).
+[17] Hongkui He, Jiexin Wang, Liuwen Cao, and Yi Cai. 2025. CLCoSum: Curricu-
+lum Learning-Based Code Summarization for Code Language Models. In 2025
+IEEE/ACM 33rd International Conference on Program Comprehension (ICPC). IEEE
+Computer Society, 1–13.
+[18] Dan Hendrycks, Steven Basart, Saurav Kadavath, Mantas Mazeika, Akul Arora,
+Ethan Guo, Collin Burns, Samir Puranik, Horace He, Dawn Song, et al. 2021. Mea-
+suring coding challenge competence with apps. arXiv preprint arXiv:2105.09938
+(2021).
+[19] Aaron Hurst, Adam Lerer, Adam P Goucher, Adam Perelman, Aditya Ramesh,
+Aidan Clark, AJ Ostrow, Akila Welihinda, Alan Hayes, Alec Radford, et al. 2024.
+Gpt-4o system card. arXiv preprint arXiv:2410.21276 (2024).
+[20] Carlos E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir
+Press, and Karthik Narasimhan. 2023. Swe-bench: Can language models resolve
+real-world github issues? arXiv preprint arXiv:2310.06770 (2023).
+365
+
+--- Physical page 12 ---
+
+ICPC ’26, April 12–13, 2026, Rio de Janeiro, Brazil
+Gong et al.
+[21] Jia Li, Ge Li, Yunfei Zhao, Yongmin Li, Huanyu Liu, Hao Zhu, Lecheng Wang,
+Kaibo Liu, Zheng Fang, Lanshen Wang, et al. 2024.
+Deveval: A manually-
+annotated code generation benchmark aligned with real-world code repositories.
+arXiv preprint arXiv:2405.19856 (2024).
+[22] Raymond Li, Loubna Ben Allal, Yangtian Zi, Niklas Muennighoff, Denis Kocetkov,
+Chenghao Mou, Marc Marone, Christopher Akiki, Jia Li, Jenny Chim, et al. 2023.
+Starcoder: may the source be with you! arXiv preprint arXiv:2305.06161 (2023).
+[23] Ming Liang, Xiaoheng Xie, Gehao Zhang, Xunjin Zheng, Peng Di, Hongwei
+Chen, Chengpeng Wang, Gang Fan, et al. 2024. Repofuse: Repository-level code
+completion with fused dual context. arXiv preprint arXiv:2402.14323 (2024).
+[24] Dianshu Liao, Shidong Pan, Xiaoyu Sun, Xiaoxue Ren, Qing Huang, Zhenchang
+Xing, Huan Jin, and Qinying Li. 2024. A 3-codgen: A repository-level code
+generation framework for code reuse with local-aware, global-aware, and third-
+party-library-aware. IEEE Transactions on Software Engineering (2024).
+[25] Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Cheng-
+gang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, et al. 2024. Deepseek-v3
+technical report. arXiv preprint arXiv:2412.19437 (2024).
+[26] Nelson F Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua,
+Fabio Petroni, and Percy Liang. 2023. Lost in the middle: How language models
+use long contexts. arXiv preprint arXiv:2307.03172 (2023).
+[27] Wei Liu, Ailun Yu, Daoguang Zan, Bo Shen, Wei Zhang, Haiyan Zhao, Zhi Jin, and
+Qianxiang Wang. 2024. Graphcoder: Enhancing repository-level code completion
+via code context graph-based retrieval and language model. arXiv preprint
+arXiv:2406.07003 (2024).
+[28] Yang Liu, Li Zhang, Fang Liu, Zhuohang Wang, Donglin Wei, Zhishuo Yang, Kechi
+Zhang, Jia Li, and Lin Shi. 2025. Enhancing Repository-Level Code Generation
+with Call Chain-Aware Multi-View Context. arXiv preprint arXiv:2507.14791
+(2025).
+[29] Qinyu Luo, Yining Ye, Shihao Liang, Zhong Zhang, Yujia Qin, Yaxi Lu, Yesai Wu,
+Xin Cong, Yankai Lin, Yingli Zhang, et al. 2024. Repoagent: An llm-powered
+open-source framework for repository-level code documentation generation.
+arXiv preprint arXiv:2402.16667 (2024).
+[30] Yingwei Ma, Qingping Yang, Rongyu Cao, Binhua Li, Fei Huang, and Yongbin
+Li. 2025. Alibaba lingmaagent: Improving automated issue resolution via com-
+prehensive repository exploration. In Proceedings of the 33rd ACM International
+Conference on the Foundations of Software Engineering. 238–249.
+[31] Multi-Linguality Multi-Functionality Multi-Granularity. 2024. M3-Embedding:
+Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings
+Through Self-Knowledge Distillation.
+[32] Siru Ouyang, Wenhao Yu, Kaixin Ma, Zilin Xiao, Zhihan Zhang, Mengzhao
+Jia, Jiawei Han, Hongming Zhang, and Dong Yu. 2024. Repograph: Enhanc-
+ing ai software engineering with repository-level code graph. arXiv preprint
+arXiv:2410.14684 (2024).
+[33] Huy N Phan, Hoang N Phan, Tien N Nguyen, and Nghi DQ Bui. 2025. Repohyper:
+Search-expand-refine on semantic graphs for repository-level code completion.
+In 2025 IEEE/ACM Second International Conference on AI Foundation Models and
+Software Engineering (Forge). IEEE, 14–25.
+[34] Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiao-
+qing Ellen Tan, Yossi Adi, Jingyu Liu, Romain Sauvestre, Tal Remez, et al. 2023.
+Code llama: Open foundation models for code. arXiv preprint arXiv:2308.12950
+(2023).
+[35] Anton Shapkin, Denis Litvinov, Yaroslav Zharov, Egor Bogomolov, Timur Gal-
+imzyanov, and Timofey Bryksin. 2023. Dynamic Retrieval-Augmented Generation.
+arXiv preprint arXiv:2312.08976 (2023).
+[36] Jicheng Wang, Yifeng He, and Hao Chen. 2024.
+Repogenreflex: Enhanc-
+ing repository-level code completion with verbal reinforcement and retrieval-
+augmented generation. arXiv preprint arXiv:2409.13122 (2024).
+[37] Mengzhen Wang, Yi Cai, Jiayuan Xie, Jiexin Wang, Xin Wu, Jie Liu, and Ronghui
+Yang. 2026. Code-Enhanced Cross-Perspective Bug Question Retrieval. ACM
+Trans. Softw. Eng. Methodol. (Jan. 2026). doi:10.1145/3789667 Just Accepted.
+[38] Mengzhen Wang, Xunbin Huang, Jiayuan Xie, Shukai Ma, Jiale Men, Dayong
+Liang, and Yi Cai. 2025. From Model Diagram to Code: A Benchmark Dataset and
+Multi-Agent Framework. In Proceedings of the 33rd ACM International Conference
+on Multimedia. 1754–1763.
+[39] Yanlin Wang, Yanxian Huang, Daya Guo, Hongyu Zhang, and Zibin Zheng. 2024.
+Sparsecoder: Identifier-aware sparse transformer for file-level code summariza-
+tion. In 2024 IEEE International Conference on Software Analysis, Evolution and
+Reengineering (SANER). IEEE, 614–625.
+[40] Yue Wang, Weishi Wang, Shafiq Joty, and Steven CH Hoi. 2021. Codet5: Identifier-
+aware unified pre-trained encoder-decoder models for code understanding and
+generation. arXiv preprint arXiv:2109.00859 (2021).
+[41] Yanlin Wang, Yanli Wang, Daya Guo, Jiachi Chen, Ruikai Zhang, Yuchi Ma, and
+Zibin Zheng. 2024. Rlcoder: Reinforcement learning for repository-level code
+completion. arXiv preprint arXiv:2407.19487 (2024).
+[42] Di Wu, Wasi Uddin Ahmad, Dejiao Zhang, Murali Krishna Ramanathan, and
+Xiaofei Ma. 2024. Repoformer: Selective retrieval for repository-level code com-
+pletion. arXiv preprint arXiv:2403.10059 (2024).
+[43] An Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng,
+Bowen Yu, Chang Gao, Chengen Huang, Chenxu Lv, et al. 2025. Qwen3 technical
+report. arXiv preprint arXiv:2505.09388 (2025).
+[44] Dayu Yang, Antoine Simoulin, Xin Qian, Xiaoyi Liu, Yuwei Cao, Zhaopu Teng,
+and Grey Yang. 2025. DocAgent: A Multi-Agent System for Automated Code
+Documentation Generation. arXiv preprint arXiv:2504.08725 (2025).
+[45] Zezhou Yang, Sirong Chen, Cuiyun Gao, Zhenhao Li, Xing Hu, Kui Liu, and Xin
+Xia. 2025. An empirical study of retrieval-augmented code generation: Challenges
+and opportunities. ACM Transactions on Software Engineering and Methodology
+(2025).
+[46] Hao Yu, Bo Shen, Dezhi Ran, Jiaxin Zhang, Qi Zhang, Yuchi Ma, Guangtai Liang,
+Ying Li, Qianxiang Wang, and Tao Xie. 2024. Codereval: A benchmark of prag-
+matic code generation with generative pre-trained models. In Proceedings of the
+46th IEEE/ACM International Conference on Software Engineering. 1–12.
+[47] Fengji Zhang, Bei Chen, Yue Zhang, Jacky Keung, Jin Liu, Daoguang Zan, Yi Mao,
+Jian-Guang Lou, and Weizhu Chen. 2023. Repocoder: Repository-level code com-
+pletion through iterative retrieval and generation. arXiv preprint arXiv:2303.12570
+(2023).
+[48] Kechi Zhang, Jia Li, Ge Li, Xianjie Shi, and Zhi Jin. 2024. Codeagent: Enhancing
+code generation with tool-integrated agent systems for real-world repo-level
+coding challenges. arXiv preprint arXiv:2401.07339 (2024).
+[49] Lei Zhang, Yunshui Li, Jiaming Li, Xiaobo Xia, Jiaxi Yang, Run Luo, Minzheng
+Wang, Longze Chen, Junhao Liu, Qiang Qu, et al. 2025. Hierarchical context
+pruning: Optimizing real-world code completion with repository-level pretrained
+code llms. In Proceedings of the AAAI Conference on Artificial Intelligence, Vol. 39.
+25886–25894.
+[50] Yuntong Zhang, Haifeng Ruan, Zhiyu Fan, and Abhik Roychoudhury. 2024. Au-
+tocoderover: Autonomous program improvement. In Proceedings of the 33rd ACM
+SIGSOFT International Symposium on Software Testing and Analysis. 1592–1604.
+[51] Shuyan Zhou, Uri Alon, Frank F Xu, Zhengbao Jiang, and Graham Neubig. 2022.
+Docprompting: Generating code by retrieving the docs. In The Eleventh Interna-
+tional Conference on Learning Representations.
+366

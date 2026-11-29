@@ -1,6 +1,8 @@
 # ChangeWiki
 
-- source_pdf: ../../../../pdf/Documentation%20Generation/ChangeWiki.pdf
+- source_pdf: ../../../../pdf/Documentation%20Generation/ninguno/evolucion/ChangeWiki.pdf
+- extracted_text: ./ChangeWiki.txt
+- page_images: ../../../../images/v5/estructura_colecciones/Documentation%20Generation/ChangeWiki/
 - extraction_tool: pdfplumber
 - extraction_date: 2026-11-24
 - status: automatic-text-extraction; not manually verified

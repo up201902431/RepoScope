@@ -1,0 +1,1658 @@
+Source PDF: research/papers/pdf/Documentation Generation/python/arquitectonicca/LEDGE.pdf
+Physical pages: 35
+Extraction: embedded PDF text via PyMuPDF; this is not OCR.
+
+
+--- Physical page 1 ---
+
+Automated Software Engineering (2026) 33:51
+https://doi.org/10.1007/s10515-026-00596-y
+Abstract
+In software engineering, effective documentation is crucial for understanding com­
+plex codebases, yet it often remains incomplete or outdated, hindering developer 
+productivity. This paper introduces LEDGE (Leveraging Dependency Graphs for 
+Enhanced Context Aware Documentation Generation), a novel framework that in­
+tegrates dependency graphs with large language models (LLMs) to automate the 
+generation of structured, context aware software documentation. By leveraging 
+GraphRAG, LEDGE captures semantic and structural relationships within code­
+bases, enabling precise documentation that highlights architectural insights and 
+module dependencies. Our methodology employs a parser based approach to con­
+struct dependency graphs, stored in MemGraph using Cypher queries, and utilizes 
+vector embeddings for similarity based retrieval. Evaluated on diverse open source 
+repositories, LEDGE demonstrates comparable semantic alignment with existing 
+documentation while providing enhanced structural context, as evidenced by quali­
+tative and quantitative analyses. The framework enhances software maintainability, 
+developer onboarding, and knowledge transfer, offering a scalable solution for mod­
+ern software development. Our code and data are available at ​h​t​t​p​s​:​/​/​g​i​t​h​u​b​.​c​o​m​/​M​
+i​h​i​r​R​a​j​e​s​h​P​a​n​c​h​a​l​/​L​E​D​G​E​.​
+Keywords  Software development · Dependency graphs · Knowledge graphs · 
+Source code analysis · Automated documentation
+1  Introduction
+In the realm of software engineering, the advent of large language models has revo­
+lutionized various tasks, like source code documentation, code generation, and auto­
+mated program repair (Liao et al. 2024; Fan et al. 2023; Song et al. 2024). The tasks 
+Received: 5 June 2025 / Accepted: 18 January 2026 / Published online: 3 February 2026
+© The Author(s), under exclusive licence to Springer Science+Business Media, LLC, part of Springer Nature 
+2026
+LEDGE : Leveraging dependency graphs for enhanced 
+context aware documentation generation
+Mihir Panchal1 · Arnav Deo1 · Varad Prabhu1 · Prinkal Doshi1 · 
+Chetashri Bhadane1 · Pranit Bari1
+Extended author information available on the last page of the article
+1 3
+
+--- Physical page 2 ---
+
+Automated Software Engineering (2026) 33:51
+performed in various stages of software engineering are mostly manual and time 
+consuming, making them an expensive activity in software development life cycle 
+(Zhang et al. 2024). In particular, since skilled software developers are valuable and 
+expensive resources, automating documentation tasks can free them to focus on core 
+development activities rather than time intensive manual documentation work. Docu­
+mentation in the form of diagrams, tutorials, cookbooks, and guides is key and plays 
+a vital role in efficient software development.
+Recent advances in LLMs have shown remarkable capabilities in understanding 
+and generating natural language text. Unlike earlier machine learning approaches 
+that relied on limited feature engineering and struggled with semantic understand­
+ing, LLMs can capture complex contextual relationships and generate human like 
+explanations (Naveed et al. 2023). However, while LLMs excel at natural language 
+processing, source code presents unique challenges due to its structured, rule based 
+nature with explicit dependencies and semantic relationships that differ from free 
+form text. This creates an opportunity to enhance LLM capabilities by providing 
+them with structured representations of code dependencies (Alshahwan et al. 2024; 
+Wang et al. 2023).
+A significant gap exists in understanding a software project based on source code 
+and documentation. More often than not, the documentation at the disposal of a 
+developer is incomplete, outdated, or lacks sufficient detail to convey both the tech­
+nical and business aspects of a project (Song et al. 2024). This disconnect forces 
+developers to rely heavily on the source code itself to infer key functionalities, archi­
+tectural patterns, and design decisions. Although natural language methods have been 
+used to improve code documentation, they often fail to fully exploit the structured 
+and semantic rich nature of source code. In this case, the source code itself can be 
+used as a relevant context for documentation (Liu et al. 2024). Representing source 
+code has been explored using natural language methods, but they do not capitalize 
+on the unique opportunity offered by the source code’s known semantics. Unlike free 
+form text, source code adheres to strict syntactic and semantic rules defined by pro­
+gramming languages. Traditional documentation generation methods focus mainly 
+on extracting high level descriptions from function names, comments, or simple 
+summarization techniques. However, a more effective approach lies in leveraging 
+the semantic structure of the code itself. Knowledge representation in the form of 
+dependency graphs can take advantage of the dependencies between modules and 
+symbols located far apart in the project that are often not considered (Mechtaev et al. 
+2016; Nasirloo and Azimzadeh 2018). By analyzing these dependencies, LLMs and 
+automated tools can generate more structured, context aware documentation that 
+highlights architectural insights and software evolution patterns (Bappon et al. 2024).
+In this paper, we leverage GraphRAG (Graph Retrieval Augmented Generation), 
+a technique that enhances information retrieval by incorporating graph structures, 
+LEDGE captures semantic and structural relationships within codebases (Edge et al. 
+2024). GraphRAG extends traditional retrieval methods by using graph topology to 
+identify relevant context, where nodes represent code entities (modules, functions, 
+classes) and edges represent their dependencies. The retrieval process traverses these 
+relationships to gather comprehensive context before generating documentation, 
+ensuring that explanations account for both direct and indirect dependencies within 
+1 3
+51 
+Page 2 of 35
+
+--- Physical page 3 ---
+
+Automated Software Engineering (2026) 33:51
+the codebase. By analyzing these dependencies, our approach ensures that documen­
+tation remains context aware, highlighting key architectural insights and the evolu­
+tion of software components. This method allows for more structured and accurate 
+documentation, bridging the gap between source code and natural language explana­
+tions (Hussain et al. 2020).
+	
+●
+Our contributions are summarized as follows  We propose a novel approach to 
+software documentation by leveraging GraphRAG, which integrates LLMs with 
+dependency graphs to generate structured, context aware documentation.
+	
+●
+In addition, we demonstrate both the practical applications and theoretical im­
+plications of the proposed approach, including its ability to improve software 
+maintainability, improve knowledge transfer, and reduce the effort required for 
+manual documentation.
+	
+●
+Finally, we present a comprehensive evaluation of our method on real world soft­
+ware projects, showcasing its effectiveness in generating more accurate, struc­
+tured, and informative documentation compared to traditional approaches.
+2  Related work
+Dependency analysis and retrieval augmented generation (RAG) techniques have 
+been extensively explored to enhance context aware systems, improve code genera­
+tion, and support collaborative development. Previous Work of Edge et al. (2024); 
+Zhang et al. (2023) provides an extended exploration of Graph RAG for query focused 
+summarization, focusing on the use of entity knowledge graphs and community sum­
+maries to address global sense making queries over large datasets (Wang et al. 2025) 
+This methodology underscores the integration of local and global insights to enhance 
+question answering capabilities and serves as a precursor for scaling RAG to global 
+queries. Their work highlights the utility of structured knowledge representation but 
+is largely limited to summarization tasks and does not address challenges associated 
+with fine grained context retrieval across diverse software repositories.
+Recent work of Peng et  al. (2024) offers a systematic review of Graph RAG 
+methodologies, detailing workflows such as graph based indexing and graph guided 
+retrieval. They emphasize the strengths of structural information in enabling precise, 
+context aware responses. Their survey provides a comprehensive analysis of existing 
+methods and applications but focuses primarily on generic graph enhanced genera­
+tion, leaving specific applications in software engineering contexts underexplored. 
+This gap suggests an opportunity to extend graph based retrieval to domain specific 
+scenarios such as dependency analysis in codebases (Allamanis et al. 2018).
+The landscape of automated documentation generation encompasses a diverse 
+spectrum of approaches, each targeting different granularities and types of documen­
+tation artifacts (McBurney and McMillan 2014). While traditional approaches focus 
+on generating inline code comments, API reference documentation, and explanatory 
+text through pattern matching and template based systems, modern AI assisted tools 
+have expanded this scope to include contextual explanations, usage examples, and 
+architectural overviews (Gu et al. 2025). Recent advances in large language mod­
+1 3
+Page 3 of 35 
+51
+
+--- Physical page 4 ---
+
+Automated Software Engineering (2026) 33:51
+els have enabled more sophisticated documentation generation capabilities, ranging 
+from function level explanations to comprehensive project guides, demonstrating the 
+potential for AI driven systems to understand code semantics and generate human 
+readable documentation at multiple levels of abstraction (Yang et al. 2025). However, 
+existing approaches often operate in isolation from the broader codebase context, 
+generating documentation that may lack the interconnected understanding necessary 
+for complex software systems (Rai et al. 2022). This limitation becomes particularly 
+evident when documenting dependencies, architectural patterns, and cross module 
+relationships, where traditional linear documentation fails to capture the multidimen­
+sional nature of software systems. Graph based approaches present a unique oppor­
+tunity to address these limitations by leveraging structural representations that can 
+inform documentation generation with relationship aware context, potentially bridg­
+ing the gap between granular code level explanations and comprehensive system 
+wide documentation.
+The A3-CodGen framework emphasizes repository level awareness in code gen­
+eration, incorporating local, global, and third party library information to enhance the 
+accuracy and reusability of generated code (Liao et al. 2024). The framework dem­
+onstrates the importance of leveraging repository context but does not utilize depen­
+dency graphs for representing deeper relationships among repository components. 
+This leaves room for integration with graph based approaches to further improve 
+code comprehension and generation workflows.
+The Collaboration Over GitHub (COG) tool demonstrates the potential of depen­
+dency graphs in collaborative development (Arora et al. 2016). By converting reposi­
+tories into Neo4j-based dependency graphs, the tool identifies indirect conflicts at a 
+finer granularity compared to traditional software configuration management sys­
+tems. Their work validates the efficacy of Neo4j for dependency management and 
+conflict detection but does not explore its utility in enhancing developer queries or 
+generating context aware documentation. The focus on indirect conflict resolution 
+highlights the broader applicability of dependency graphs for improving collabora­
+tive workflows in software engineering.
+These prior works collectively underscore the importance of structured representa­
+tions, such as dependency graphs and graph enhanced retrieval systems in addressing 
+complex problems across various domains (Mandli et al. 2025). While methodolo­
+gies like GraphRAG (Peng et al. 2024; Edge et al. 2024) and repository aware frame­
+works (Liao et al. 2024) lay the groundwork for innovative solutions, their limitations 
+in specific applications such as software dependency analysis point to potential areas 
+for further research. Similarly, the demonstrated utility of Neo4j in COG suggests a 
+robust platform for integrating dependency graphs with scalable query mechanisms 
+(Arora et al. 2016).
+Synthesizing these ideas provides a promising direction for advancing the field. 
+Combining Tree-sitter for constructing comprehensive dependency graphs with 
+Neo4j’s scalable storage and querying capabilities could provide a robust foundation 
+for integrating graph based reasoning into software engineering tasks (Krinke 2001; 
+Tang et al. 2022). Furthermore, adopting retrieval augmented generation techniques 
+tailored to repository specific contexts holds promise for addressing the nuanced 
+requirements of developers navigating complex codebases.
+1 3
+51 
+Page 4 of 35
+
+--- Physical page 5 ---
+
+Automated Software Engineering (2026) 33:51
+3  Problem definition
+Modern software systems rely heavily on intricate dependencies between modules, 
+functions, and symbols, making codebases challenging to understand and navigate 
+(Liu et al. 2023). For developers, particularly those onboarding to unfamiliar reposi­
+tories, identifying relationships between components, debugging, or refactoring 
+often becomes time consuming and error prone (Ruan et al. 2024). While LLMs 
+have shown promise in code understanding tasks, they often lack structured knowl­
+edge of codebase dependencies, limiting their ability to provide contextually relevant 
+assistance. Existing tools for dependency analysis either lack interactive capabilities 
+or fail to leverage the reasoning capabilities of modern LLMs for enhanced code 
+comprehension.
+To formalize this problem, let R = {r1, r2, . . . , rn} represent a codebase compris­
+ing n modules or files. We construct a module level dependency graph G = (V, E) 
+using parser based analysis with Tree-sitter, where:
+	
+V = {v1, v2, . . . , vn}
+(vertices represent modules),
+	 E = {(vi, vj) | vi depends on vj}
+(edges represent module dependencies).
+The construction of G involves parsing import statements, function calls, and other 
+inter module references. As codebases evolve, G is dynamically updated through 
+incremental parsing to reflect changes in module structure and dependencies.
+To provide richer contextual information to LLMs, we extend this basic mod­
+ule graph by incorporating symbol level dependencies within each module. Let 
+Si = {si1, si2, . . . , sim} denote the set of symbols (functions, classes, variables) 
+within module ri. The extended dependency graph is expressed as:
+	
+G∗= (V ∗, E∗),
+where
+	
+V ∗= V ∪
+n
+∪
+i=1
+Si
+(vertices include both modules and symbols),
+	E∗= E ∪{(sij, skl) | sij depends on skl} ∪{(vi, sjk) | sjk ∈Sj, vi uses sjk}.
+For example, consider the TypeScript codebase shown in Figure 3. The module level 
+graph G captures dependencies between files such as helpers/blaze/matrix.
+ts depending on helpers/blaze/map.ts. The extended graph G∗ addition­
+ally represents symbol level dependencies, such as the matrix function depending 
+on the map function, and the reduce function being used by multiple modules 
+including helpers/blaze/matrix.ts and helpers/blaze/flatten.
+ts. The orange nodes represent functions/symbols while red nodes represent Type­
+1 3
+Page 5 of 35 
+51
+
+--- Physical page 6 ---
+
+Automated Software Engineering (2026) 33:51
+Script modules, illustrating the hierarchical structure of dependencies at both levels 
+(detailed examples are provided in Appendix A.2).
+The core challenge lies in effectively leveraging this structured dependency infor­
+mation to enhance LLM based code understanding. Let Q represent a set of developer 
+queries over the extended dependency graph G∗. These queries may involve under­
+standing function relationships, tracing data flow, or identifying impact of changes 
+(examples in Appendix A.3). Let C(q, G∗) represent the structured context derived 
+from G∗ for query q ∈Q. Our objective is to maximize the relevance of context pro­
+vided to the LLM while ensuring efficient query resolution:
+	
+max
+C
+∑
+q∈Q
+Relevance(C(q, G∗))
+s.t. Time(C(q, G∗)) ≤T.
+To address this challenge, we propose LEDGE (Leveraging Dependency Graphs for 
+Enhanced Context aware Documentation Generation), a framework that combines:
+	
+●
+A Dynamic Parser that constructs and maintains G∗ by analyzing repositories 
+using Tree-sitter, capturing both module and symbol level dependencies with in­
+cremental updates as code evolves.
+	
+●
+A Context Aware AI assistant, leveraging G∗ as the basis for conversational 
+interactions, enabling developers to query and explore their codebases efficiently.
+By providing LLMs with structured dependency information rather than raw code 
+alone, this approach enhances the model’s understanding of codebase architecture, 
+reduces hallucination in code related queries, and improves the accuracy of responses 
+for complex software engineering tasks such as impact analysis, refactoring guid­
+ance, and architectural documentation generation.
+4  Methodology
+4.1  Architecture overview
+We propose a new framework named LEDGE which is designed to improve auto­
+mated code documentation by integrating dependency graphs with retrieval aug­
+mented generation (RAG). The architecture follows a structured workflow consisting 
+of four key stages, each contributing to the efficiency and accuracy of the system, as 
+illustrated in Figure 1 (System architecture diagram).
+The process begins with a parser based approach that extracts structured data from 
+a GitHub hosted software repository. Custom built parsers systematically analyze 
+the codebase and generate a structured JSON file containing essential programming 
+symbols such as functions, classes, and variables, along with their dependencies. 
+This structured format forms the foundation for subsequent processing steps, ensur­
+ing well organized and machine readable information.
+Next, in the dependency graph construction phase, the parsed JSON data is used 
+to build a dependency graph that captures the relationships between various code 
+1 3
+51 
+Page 6 of 35
+
+--- Physical page 7 ---
+
+Automated Software Engineering (2026) 33:51
+components. This graph is stored in a MemGraph database using Cypher queries, 
+facilitating efficient data retrieval and analysis. By explicitly modeling dependencies, 
+this stage strengthens the system’s ability to retrieve relevant contextual information 
+when needed.
+The third stage focuses on embeddings and vector representation, where source 
+code symbols are converted into vector embeddings using a specialized embed­
+dings model. These embeddings are stored in MemGraph, enabling similarity based 
+searches among related code components. By representing symbols numerically, 
+this step enhances the precision of retrieval, improving the relevance of generated 
+documentation.
+Finally, the context retrieval phase is powered by the GraphRAG mechanism. 
+When a user submits a query, a HybridRetriever component fetches relevant sym­
+bols by leveraging both the dependency graph and vector embeddings. This ensures 
+that retrieved information is contextually rich, capturing structural and semantic rela­
+tionships within the codebase. A large language model (LLM) then processes the 
+retrieved data to generate well informed, context aware documentation. By integrat­
+ing structural dependency tracking with context aware retrieval, this step ensures that 
+the generated documentation is both comprehensive and accurate.
+By systematically combining dependency graphs, vector representations, and 
+advanced retrieval techniques, the LEDGE framework enhances the automated docu­
+mentation quality. The result is a more insightful and context aware documentation 
+system, benefiting both developers and stakeholders by providing precise and mean­
+ingful explanations of code structures and relationships.
+4.2  Parser based approach
+To understand the structure and execution flow of a software project, a developer 
+needs to be familiar with various aspects, such as the project’s entry point, folder 
+and file structure, and framework knowledge (Deng and Jones 2012). A parser based 
+Fig. 1  Architecture diagram of LEDGE
+ 
+1 3
+Page 7 of 35 
+51
+
+--- Physical page 8 ---
+
+Automated Software Engineering (2026) 33:51
+approach is optimal for analyzing dependencies, symbol references, and logical pat­
+terns, thereby improving documentation. A compiler itself performs the parser based 
+approach in the syntax analysis phase generating a parse tree or abstract syntax tree 
+(AST) based on the tokens generated during the lexical analysis phase (Niu et al. 
+2024; Lin et al. 2021; Tang et al. 2021).
+A fundamental aspect of a parser based approach is creating a dependency graphs, 
+where nodes represent files or modules of the project and directed edges indicate rela­
+tionships such as function calls, imports, and exports. These graphs help visualize the 
+structure of a project and identify critical components. These critical components can 
+be identified easily by performing a graph traversal algorithm over the dependency 
+graph (Romanov et al. 2020).
+Algorithm 1  Dependency Graph Construction Algorithm.
+The dependency graphs generated by our approach exhibit scalable characteristics 
+that vary with project size and complexity. Small projects with fewer than 100 files 
+typically produce graphs containing approximately 500-2000 nodes and 1000-5000 
+edges, providing manageable representations suitable for comprehensive analysis. 
+Medium sized projects ranging from 100 to 1000 files generate substantially larger 
+graphs with approximately 2000-20000 nodes and 5000-50000 edges, requiring more 
+sophisticated querying and traversal strategies. Large projects exceeding 1000 files 
+can produce extensive graphs with over 20000 nodes and 50000 edges, necessitating 
+efficient storage and retrieval mechanisms to maintain query performance at scale.
+Our approach leverages the extensible architecture of Tree-sitter to provide multi 
+language support for dependency graph construction. Currently, TypeScript and 
+Python have been fully implemented and evaluated, utilizing specialized Tree-sitter 
+libraries that extract language specific constructs such as imports, exports, function 
+calls, and module definitions. The modular design of our system allows for straight­
+forward extension to additional programming languages including Java, C++, Go, 
+1 3
+51 
+Page 8 of 35
+
+--- Physical page 9 ---
+
+Automated Software Engineering (2026) 33:51
+and Rust, where Tree-sitter parsers can be configured to identify and parse the appro­
+priate syntactic elements for dependency relationship extraction.
+To explain the parser based approach for identifying relationships between sym­
+bols, modules, or functions, we take a simple example of two dependent Python files: 
+helper.py 1 and main.py 2.
+In the above code snippet we can see there is a dependency where main.py relies 
+on helper.py as shown in the dependency graph Figure 2.
+Extending this concept across a project allows us to generate a project wide depen­
+dency graph, highlighting file interdependencies.
+However, a primary challenge in a parser based approach is symbol identification 
+and naming conventions, which are crucial for understanding the role of functions 
+within a specific section of the project. If software engineering standards are not fol­
+lowed resulting in less readable code due to minimized class and function names or 
+obfuscation that swaps identifiers the dependency graph alone becomes insufficient. 
+In such cases, analyzing the code associated with each node in the dependency graph 
+is essential to gain a clear understanding of the project’s structure and behavior.
+By leveraging both the code and the relationships between nodes in the depen­
+dency graph, we can generate the relevant context needed to create context aware 
+documentation for a software project, rather than producing a generic one based 
+solely on a single piece of code (Li et al. 2022; Su et al. 2024). The output of this 
+stage is a structured JSON containing symbols and their dependencies. This struc­
+tured json is used as input to the next stage to build the dependency graph as the 
+knowledge base.
+Fig. 2  Dependency graph generated for main.py and helper.py
+ 
+1 3
+Page 9 of 35 
+51
+
+--- Physical page 10 ---
+
+Automated Software Engineering (2026) 33:51
+4.3  Dependency graph and graph building
+Once static code analysis extracts the relationships between modules, functions, and 
+symbols, the system generates a structured JSON representation. This JSON serves 
+as the foundation for constructing a dependency graph, which maps out structural 
+relationships within the codebase. By explicitly representing function calls, imports, 
+and other dependencies, the dependency graph plays a crucial role in enhancing con­
+text aware documentation.
+To construct the graph, the framework utilizes Cypher queries, a graph query lan­
+guage optimized for handling highly interconnected data. Cypher enables efficient 
+insertion, retrieval, and pattern based querying, making it well suited for managing 
+complex dependencies in large scale software projects. During the graph building 
+phase, the system creates nodes for key programming symbols including functions, 
+classes, and modules and establishes edges to represent relationships such as function 
+calls, module imports, and class hierarchies.
+Each module and symbol in the codebase is represented as a node, while directed 
+edges capture their dependencies. For example, an internal module is added to the 
+graph using the following Cypher query:
+Similarly, an internal symbol, representing functions or classes, is inserted with:
+Once modules and symbols are added, their relationships must be established to 
+accurately reflect dependencies. One key relationship is the module to symbol con­
+nection, where a module exports a function or class. This is represented in Mem­
+Graph using:
+Additionally, module-to-module dependencies occur when one module imports 
+another. This relationship is captured with the following Cypher query:
+1 3
+51 
+Page 10 of 35
+
+--- Physical page 11 ---
+
+Automated Software Engineering (2026) 33:51
+By leveraging MemGraph and Cypher graph query language, the dependency 
+graph enables real time analysis of software projects, ensuring that documentation 
+tools and LLMs generate structured, context aware, and informative documentation. 
+This approach significantly enhances code maintainability, debugging, and developer 
+onboarding, making complex codebases more accessible and easier to navigate.
+4.4  Embeddings and vector representation
+To enhance the retrieval and comparison of code related documentation, we employ 
+vector embeddings to represent programming symbols, functions, and modules. The 
+primary motivation for using embeddings is to provide richer contextual information 
+to LLMs, enabling them to understand semantic relationships between code compo­
+nents beyond structural dependencies alone. This approach allows for efficient simi­
+larity based searches and context aware retrieval that complements the graph traversal 
+mechanisms. Our embedding strategy focuses exclusively on graph nodes (represent­
+ing code symbols, functions, classes, and modules). Each code symbol S is mapped 
+into a high dimensional vector space via an embedding function f, ensuring that 
+semantically related symbols are positioned close to one another (Nguyen et al. 2013).
+	
+vS = f(S) ∈Rd
+(1)
+where d represents the dimensionality of the embedding space. These embeddings 
+are produced using a model specifically optimized for source code representation 
+and are directly stored within MemGraph as part of the dependency graph. Rather 
+than keeping embeddings separate, we integrate them into the graph nodes, enabling 
+seamless graph traversal and vector based retrieval within a unified system.
+While we do not create explicit embeddings for edges, the relationships between 
+nodes are captured through GraphRAG based graph traversal mechanisms. When 
+retrieving context for a query, the system traverses dependency relationships (edges) 
+to gather related nodes, whose embeddings are then used collectively to provide com­
+prehensive context to the LLM. The embeddings are directly stored within Mem­
+Graph as properties of graph nodes, enabling seamless integration between vector 
+based similarity search and graph based structural queries. This unified approach 
+eliminates the need for separate vector databases and ensures consistency between 
+graph topology and semantic representations.
+To support semantic search, we construct a vector index within MemGraph, facili­
+tating similarity based retrieval through metrics such as cosine similarity:
+	
+sim(vA, vB) =
+vA · vB
+∥vA∥∥vB∥
+(2)
+1 3
+Page 11 of 35 
+51
+
+--- Physical page 12 ---
+
+Automated Software Engineering (2026) 33:51
+where vA and vB represent the embeddings of two distinct code symbols. A higher 
+similarity score implies a stronger semantic relationship between them.
+Our retrieval mechanism leverages a HybridRetriever, which combines vector 
+similarity search with structured Cypher queries over the dependency graph. Given 
+a query embedding vq, the retriever identifies the most relevant code symbols by 
+minimizing the Euclidean distance:
+	
+arg min
+vR ∥vq −vR∥
+(3)
+The embeddings are not learned during the documentation generation process but are 
+created using pre trained models. However, the system benefits from learning through 
+the GraphRAG retrieval process, where the combination of retrieved embeddings 
+and graph context is used to provide more accurate, context aware documentation.
+This approach ensures accurate retrieval while preserving the structural context 
+of the codebase. Additionally, by incorporating GraphRAG (graph based Retrieval 
+Augmented Generation), we enhance the relevance of retrieved documentation while 
+maintaining its structural grounding within the dependency graph.
+By embedding vector representations directly within the dependency graph, our 
+system significantly improves retrieval efficiency, enhances context aware documenta­
+tion, and provides a more structured, interpretable representation of software projects.
+4.5  Context retrieval via GraphRAG
+Our system leverages graph based Retrieval Augmented Generation (GraphRAG) to 
+enhance automated software documentation by integrating dependency graphs with 
+LLMs (Yang et al. 2024). This approach ensures that retrieved information is both 
+structurally relevant and context aware, making it particularly effective for under­
+standing complex codebases. By combining graph based retrieval with generative AI 
+capabilities, LEDGE produces more precise and insightful documentation.
+The GraphRAG process begins with the structured representation of the software 
+project through a dependency graph stored in MemGraph. This graph encodes rela­
+tionships between modules, functions, and symbols, enabling effective retrieval based 
+on both graph traversal and vector similarity searches. Unlike traditional retrieval 
+methods, which rely solely on text based matching, our system incorporates graph 
+structure and embeddings, ensuring that results reflect both semantic meaning and 
+functional dependencies.
+The GraphRAG methodology addresses a fundamental challenge in automated 
+documentation: how to provide LLMs with structured, contextual information that 
+goes beyond simple text based retrieval. Traditional RAG approaches often fail to 
+capture the intricate relationships between code components, leading to documenta­
+tion that lacks architectural insights and contextual awareness.
+When processing a developer’s query Q, the system employs a dual search strategy:
+	
+●
+Graph Based Retrieval: Extracts structurally relevant symbols using Cypher que­
+ries, ensuring that retrieved nodes and edges correspond to meaningful dependen­
+cies in the codebase.
+1 3
+51 
+Page 12 of 35
+
+--- Physical page 13 ---
+
+Automated Software Engineering (2026) 33:51
+	
+●
+Vector Based Retrieval: Uses an embedding based similarity search to rank re­
+sults based on semantic closeness, ensuring that even indirectly related symbols 
+can be retrieved.
+Given a query Q, we first generate its vector embedding vQ using the selected LLM’s 
+embedding model. Similarly, each symbol S in the dependency graph has an associ­
+ated embedding vS. Relevance is determined using cosine similarity:
+	
+sim(vQ, vS) =
+vQ · vS
+∥vQ∥∥vS∥
+(4)
+To further refine results, we incorporate graph based weighting, which prioritizes 
+nodes with high structural importance. The retrieval function is formulated as:
+	
+Retrieve(vQ) = arg min
+vS ∥vQ −vS∥+ GraphWeight(S)
+(5)
+where GraphWeight(S) accounts for the connectivity, dependency depth, and fre­
+quency of symbol usage in the codebase.
+Once the most relevant symbols and their relationships are retrieved, they are con­
+textually expanded through graph traversal, ensuring that related modules, imported 
+functions, and dependent classes are included. This refined set of results is then 
+passed to the LLM for structured documentation generation. The LLM then generates 
+structured documentation that includes explanations of functionality, code examples, 
+dependency relationships, usage guidelines, and architectural insights, all grounded 
+in the actual codebase structure provided through the GraphRAG retrieval process.
+The final step in GraphRAG based retrieval involves synthesizing documentation 
+using an LLM. The generated documentation is formulated as:
+	
+ˆY = G(vQ, {vS | S ∈RelevantSymbols}, DependencyGraph)
+(6)
+where G represents the generative function of the LLM, producing context aware, 
+structured documentation.
+By integrating GraphRAG, our system ensures that retrieved documentation is not 
+only relevant to the query but also aware of functional dependencies and software 
+structure. This enhances code understanding, reduces manual effort in documenta­
+tion, and provides developers with precise, well contextualized insights into their 
+projects.
+5  Results
+While our framework incorporates LLMs as a core component, our contribution lies 
+in the integration of dependency graphs with GraphRAG to provide structured con­
+text. We compare LEDGE generated documentation against human authored docu­
+mentation from the same repositories. We acknowledge that comparison with other 
+LLM-based documentation tools (e.g., standalone GPT-4, GitHub Copilot docu­
+1 3
+Page 13 of 35 
+51
+
+--- Physical page 14 ---
+
+Automated Software Engineering (2026) 33:51
+mentation features) would strengthen our evaluation and is planned for future work. 
+This limitation means our current evaluation demonstrates LEDGE’s effectiveness in 
+generating contextually-aware documentation but does not establish relative perfor­
+mance against other automated documentation tools.
+5.1  Qualitative analysis
+The LEDGE framework, which enhances context aware documentation by integrat­
+ing dependency graphs, was assessed using five open source repositories: Next.js, 
+MobX, Turborepo, Prisma, and Gatsby as shown in Table 1. For each repository, 
+we extracted official documentation files including README.md files, API docu­
+mentation, tutorial guides, and inline code comments that serve as the ground truth 
+for comparison. Since these are JavaScript/TypeScript codebases, we focused on 
+documentation files such as README.md, CONTRIBUTING.md, API reference 
+files (.md), and JSDoc comments within the source code. These repositories were 
+deliberately chosen for their variation in size, complexity, and application domain 
+to ensure a comprehensive evaluation of LEDGE’s real world performance (Jesse 
+and Devanbu 2022). The qualitative analysis focused on the clarity, relevance, and 
+practical utility of the documentation, comparing the LEDGE generated content with 
+Project 
+Name
+Repository URL
+Description
+Next.js
+https://github.com/vercel/next.js
+A React 
+framework for 
+production that 
+enables server 
+side rendering 
+and static site 
+generation.
+MobX
+https://github.com/mobxjs/mobx
+A simple, scal­
+able state man­
+agement library 
+for JavaScript 
+applications.
+Turborepo
+https://github.com/vercel/turborepo
+A high 
+performance 
+build system 
+for JavaScript 
+and TypeScript 
+monorepos.
+Prisma
+https://github.com/prisma/prisma
+A modern 
+database toolkit 
+and ORM for 
+Node.js and 
+TypeScript.
+Gatsby
+https://github.com/gatsbyjs/gatsby
+A React 
+based static 
+site generator 
+optimized for 
+performance 
+and scalability.
+Table 1  Open source reposito­
+ries used for LEDGE evaluation
+ 
+1 3
+51 
+Page 14 of 35
+
+--- Physical page 15 ---
+
+Automated Software Engineering (2026) 33:51
+existing materials in each project. By fusing structural insights from dependency 
+graphs with the semantic understanding of LLMs, LEDGE produces documentation 
+that reflects both the architecture and intent of the codebase.
+5.2  Query design and experimental protocol
+For each of the five evaluated repositories (Next.js, MobX, Turborepo, Prisma, and 
+Gatsby), we formulated 10 queries distributed across categories of context sensitive 
+and context free, resulting in 50 total queries. Query complexity was controlled to 
+ensure comparability, each query targeted a specific module or relationship docu­
+mented in the repository’s official documentation, allowing for direct comparison 
+between LEDGE generated and human authored explanations.
+All queries were processed using identical prompts across repositories. The stan­
+dardized prompt template used was:
+Complete query sets, prompts used, and full responses from both LEDGE and 
+existing documentation are available in Data Availability Statement 7
+Rather than evaluating stylistic preferences or readability compared to human 
+documentation, we focus on LEDGE’s ability to accurately represent the structural 
+and functional properties of the codebase as encoded in the dependency graph.
+1 3
+Page 15 of 35 
+51
+
+--- Physical page 16 ---
+
+Automated Software Engineering (2026) 33:51
+5.2.1  Observations
+The LEDGE framework, which enhances context aware documentation by integrat­
+ing dependency graphs, was assessed using five open source repositories: Next.js, 
+MobX, Turborepo, Prisma, and Gatsby as shown in Table 1. For each repository, we 
+extracted official documentation files including README.md files, API documen­
+tation, tutorial guides, and inline code comments that serve as the ground truth for 
+comparison.
+One key strength of LEDGE is its ability to provide context rich explanations. 
+In the case of Next.js, when analyzing the test file test/e2e/app-dir/web­
+pack-loader-binary/webpack-loader-binary.test.ts, 
+LEDGE 
+effectively clarified its role in validating the Webpack loader behavior and its integra­
+tion within the CI pipeline, identifying dependencies on testing utilities and build 
+configuration modules.
+1 3
+51 
+Page 16 of 35
+
+--- Physical page 17 ---
+
+Automated Software Engineering (2026) 33:51
+LEDGE provided more implementation specific details about buffer sizes and 
+test mechanics, while existing documentation focused on broader context about App 
+Router integration.
+In the Prisma repository, LEDGE accurately illuminated internal module depen­
+dencies, identifying how the ORM core interacts with database connectors through 
+the dependency graph. The generated documentation highlighted essential shared 
+utility modules that are pivotal for maintainability, which proved particularly benefi­
+cial for understanding the architectural structure.
+For MobX, a state management library, LEDGE provided technically accurate 
+responses on reactive state handling. It explained the relationships between observ­
+ables and React components by referencing the relevant symbols and their intercon­
+nected roles as captured in the dependency graph, matching the technical accuracy of 
+the official documentation while providing additional structural context.
+For Turborepo, LEDGE accurately detailed task pipeline configurations within the 
+monorepo structure, identifying cross-package dependencies. For Gatsby, it precisely 
+clarified how GraphQL queries tie into static page generation by tracing the depen­
+dency relationships between query definitions and page components.
+5.3  Challenges and Limitations in Query Responses
+While LEDGE demonstrated strong performance across most query categories, cer­
+tain cases revealed inherent limitations in its approach.
+5.3.1  Queries requiring deep historical context
+Example Query  “Why was the decision made to use this specific architecture pattern 
+in Prisma’s migration engine?”
+LEDGE Limitation  LEDGE struggled with queries that demanded knowledge of 
+design decisions, team discussions, or historical rationale not explicitly present in the 
+source code or comments. The dependency graph effectively captures what relation­
+ships exist but not why they were chosen.
+1 3
+Page 17 of 35 
+51
+
+--- Physical page 18 ---
+
+Automated Software Engineering (2026) 33:51
+Root Cause  Architectural decisions are often documented in external artifacts such 
+as issue trackers, design documents, or team communications sources not captured 
+within the codebase itself.
+5.3.2  Queries about future deprecations or roadmap
+Example Query  “Which features in MobX are planned for deprecation in future 
+versions?”
+LEDGE Limitation  Forward-looking information regarding planned deprecations or 
+roadmap features cannot be inferred from the current state of the repository.
+5.3.3  Cross-repository dependencies
+Example Query  “How does this Next.js component interact with external Vercel 
+deployment APIs?”
+LEDGE Limitation  When dependencies extend beyond the analyzed repository, 
+LEDGE cannot provide a complete contextual understanding without analyzing the 
+external codebases as well.
+These limitations underscore the complementary role of LEDGE it excels at answer­
+ing structural and implementation-level questions, yet should be supplemented with 
+traditional documentation sources for design rationale and forward-looking insights. 
+The exhaustive list of query responses is available at1.
+5.4  Quantitative analysis
+To systematically assess the performance of LEDGE, we conducted a comparative 
+analysis of its generated documentation against the official documentation available 
+for the Next.js repository. The evaluation methodology involves generating docu­
+mentation for the same code components covered in the official documentation and 
+then comparing the outputs using established natural language processing metrics as 
+shown in the Table 2.
+5.4.1  Evaluation metrics
+To systematically assess the performance of LEDGE, we employ five established nat­
+ural language processing metrics that measure different aspects of text similarity and 
+semantic alignment. The metrics used include BLEU, ROUGE-L F1, BERTScore F1, 
+Cosine TF-IDF similarity and Jaccard similarity. Below we provide the mathematical 
+formulations and interpretation guidance for each metric.
+1 ​h​t​t​p​s​:​/​/​g​i​t​h​u​b​.​c​o​m​/​M​i​h​i​r​R​a​j​e​s​h​P​a​n​c​h​a​l​/​L​E​D​G​E​/​b​l​o​b​/​m​a​i​n​/​d​a​t​a​s​e​t​s​/​e​v​a​l​u​a​t​i​o​n​_​r​e​s​u​l​t​s​.​c​s​v
+1 3
+51 
+Page 18 of 35
+
+--- Physical page 19 ---
+
+Automated Software Engineering (2026) 33:51
+BLEU (Bilingual Evaluation Understudy)  BLEU measures the precision of n-gram 
+matches between generated text and reference text, with a brevity penalty to discour­
+age overly short outputs.
+	
+BLEU = BP · exp
+( N
+∑
+n=1
+wn log pn
+)
+where:
+	
+●
+pn is the precision of n-grams of length n: 
+	
+pn =
+∑
+ngram∈Candidate Countclip(ngram)
+∑
+ngram∈Candidate Count(ngram)
+	
+●
+wn is the weight for n-gram precision (typically wn = 1/N for uniform weight­
+ing)
+	
+●
+N is the maximum n-gram length considered (typically 4)
+	
+●
+BP is the brevity penalty: 
+	
+BP =
+{ 1
+if c > r
+e(1−r/c)
+if c ≤r
+	
+●
+c is the length of the candidate translation, r is the reference lengthRange: 0 to 1, 
+where higher scores indicate better alignment.
+Interpretation  BLEU scores below 0.1 are typical for technical documentation 
+due to vocabulary variation and paraphrasing. Scores above 0.3 indicate substantial 
+n-gram overlap, while scores near 1.0 suggest near-identical text (Paul et al. 2024).
+ROUGE-L F1  ROUGE-L measures the longest common subsequence (LCS) between 
+generated and reference text, capturing sentence-level structure similarity.
+Repository
+BERTScore
+ROUGE-L
+BLEU
+Cosine
+Jaccard
+F1
+F1
+TF-IDF
+Gatsby
+0.8452
+0.1956
+0.0255
+0.4727
+0.1863
+MobX
+0.8374
+0.1863
+0.0619
+0.4971
+0.2287
+Prisma
+0.8579
+0.2280
+0.0320
+0.4924
+0.2109
+Next.js
+0.8640
+0.2472
+0.0709
+0.6564
+0.2558
+Turborepo
+0.8350
+0.1712
+0.0331
+0.5001
+0.2112
+Average
+0.8479
+0.2057
+0.0447
+0.5237
+0.2186
+Note: All metrics compare LEDGE generated documentation 
+against official repository documentation as ground truth. Higher 
+values indicate greater similarity (range: 0-1 for all metrics)
+Table 2  LEDGE Performance 
+Metrics Compared Against 
+Reference Documentation
+ 
+1 3
+Page 19 of 35 
+51
+
+--- Physical page 20 ---
+
+Automated Software Engineering (2026) 33:51
+	
+ROUGE-L = (1 + β2) · Rlcs · Plcs
+β2 · Rlcs + Plcs
+where:
+	
+●
+Rlcs = LCS(X,Y )
+|Y |
+ (recall based on reference length)
+	
+●
+Plcs = LCS(X,Y )
+|X|
+ (precision based on candidate length)
+	
+●
+LCS(X, Y ) is the length of the longest common subsequence
+	
+●
+|X| and |Y| are the lengths of candidate and reference texts
+	
+●
+β controls the balance between precision and recall (typically β = 1 for 
+F1)Range: 0 to 1, where higher scores indicate better structural alignment.
+Interpretation  Technical documentation typically scores 0.05–0.15 due to varied 
+phrasing. Scores above 0.2 suggest strong structural similarity, while scores above 
+0.5 indicate substantial sequence overlap (Canedo et al. 2020).
+BERTScore F1  BERTScore leverages contextual embeddings from BERT to measure 
+semantic similarity between tokens, providing a more nuanced assessment than lexi­
+cal metrics.
+	
+BERTScore-F1 = 2 · PBERT · RBERT
+PBERT + RBERT
+where:
+	
+PBERT = 1
+|x|
+∑
+xi∈x
+max
+yj∈y xT
+i yj
+
+(7)
+	
+RBERT = 1
+|y|
+∑
+yj∈y
+max
+xi∈x xT
+i yj
+
+(8)
+	
+●
+xi and yj are contextualized embeddings from BERT for tokens in candidate x 
+and reference y
+	
+●
+The inner product xT
+i yj measures cosine similarity between embeddings
+	
+●
+|x| and |y| are the number of tokens in candidate and referenceRange: 0 to 1, 
+where higher scores indicate better semantic alignment.
+Interpretation  BERTScore above 0.75 indicates strong semantic similarity. Scores 
+between 0.80–0.85 suggest substantial semantic alignment despite lexical variation. 
+Scores above 0.90 indicate near-semantic equivalence (Zhang et al. 2019).
+1 3
+51 
+Page 20 of 35
+
+--- Physical page 21 ---
+
+Automated Software Engineering (2026) 33:51
+Cosine TF-IDF Similarity  Cosine TF-IDF similarity measures the angular distance 
+between TF-IDF weighted term vectors, accounting for term importance.
+	
+Cosine-TFIDF =
+vx · vy
+∥vx∥∥vy∥
+where:
+	
+●
+vx and vy are TF-IDF vectors for candidate and reference texts
+	
+●
+Each component vi = tf(ti) · idf(ti)
+	
+●
+tf(ti) =
+ft,d
+max{ ft′,d | t′ ∈d } is normalized term frequency
+	
+●
+idf(ti) = log
+(
+N
+|{ d ∈D | t ∈d }|
+)
+ is inverse document frequency
+	
+●
+N is the total number of documents in the corpusRange: 0 to 1, where higher 
+scores indicate greater lexical similarity.
+Interpretation  Scores between 0.2–0.4 indicate moderate lexical overlap typical of 
+paraphrased technical content. Scores above 0.5 suggest strong terminological align­
+ment (Wieting et al. 2021).
+Jaccard Similarity  Jaccard similarity measures the intersection over union of unique 
+word sets, providing a simple measure of lexical overlap.
+	
+Jaccard(A, B) = |A ∩B|
+|A ∪B|
+where:
+	
+●
+A and B are sets of unique words in candidate and reference texts
+	
+●
+|A ∩B| is the number of words appearing in both texts
+	
+●
+|A ∪B| is the total number of unique words across both textsRange: 0 to 1, 
+where higher scores indicate greater word set overlap.
+Interpretation  Low scores (0.02–0.05) are expected for paraphrased content with 
+diverse vocabulary. Scores above 0.1 indicate substantial lexical overlap, while 
+scores above 0.3 suggest similar word choice (Mussabayev 2024).
+5.4.2  Results
+Table 2 presents the average evaluation metrics across all queries for each reposi­
+tory. The results demonstrate that LEDGE consistently generates documentation with 
+strong semantic alignment to reference documentation, while exhibiting characteris­
+tic differences in surface level lexical patterns.
+1 3
+Page 21 of 35 
+51
+
+--- Physical page 22 ---
+
+Automated Software Engineering (2026) 33:51
+5.4.3  Analysis and Interpretation
+The evaluation results reveal several important patterns regarding LEDGE’s docu­
+mentation generation capabilities:
+Strong semantic alignment  The BERTScore F1 metrics (ranging from 0.8350 to 
+0.8640, average: 0.8479) demonstrate that LEDGE consistently captures the seman­
+tic content of reference documentation. BERTScore measures contextual similarity 
+using BERT embeddings, indicating that LEDGE’s explanations convey similar tech­
+nical meanings despite potentially different surface realizations. The highest score 
+on Next.js (0.8640) and Prisma (0.8579) suggests particularly strong alignment for 
+complex, well structured codebases. These high BERTScore values (> 0.80) indicate 
+that LEDGE successfully preserves the core technical information and conceptual 
+relationships present in human authored documentation (Zhang et al. 2019).
+Structural and lexical divergence  In contrast, the lower ROUGE-L F1 scores 
+(0.1712-0.2472, average: 0.2057) indicate that LEDGE generates documentation 
+with different surface level structure compared to reference documentation. ROUGE-
+L measures longest common subsequence overlap, which is sensitive to word order 
+and phrasing choices. This divergence is expected and not necessarily problematic–
+LEDGE synthesizes information from dependency graphs and may organize explana­
+tions differently while maintaining semantic fidelity. The relatively higher ROUGE-L 
+scores for Next.js (0.2472) and Prisma (0.2280) suggest closer structural alignment 
+for these repositories, possibly due to more standardized documentation patterns.
+Similarly, BLEU scores remain low (0.0255-0.0709, average: 0.0447), which is 
+characteristic of technical documentation generation where exact n-gram matches 
+are rare due to vocabulary variation and paraphrasing (Paul et al. 2024). BLEU’s 
+emphasis on precision of n-gram overlap makes it particularly sensitive to stylistic 
+differences, even when semantic content aligns well. The higher BLEU score for 
+Next.js (0.0709) and MobX (0.0619) indicates somewhat greater lexical overlap for 
+these repositories.
+Moderate term-level similarity  Cosine TF-IDF similarity (0.4727-0.6564, average: 
+0.5237) reveals moderate lexical alignment, with LEDGE using similar technical 
+terminology while potentially differing in supporting explanatory text. The notably 
+high score for Next.js (0.6564) suggests strong terminological consistency, likely due 
+to the framework’s well defined vocabulary and comprehensive documentation struc­
+ture. These moderate cosine similarity values indicate that LEDGE captures domain 
+specific terminology while introducing additional contextual explanation derived 
+from dependency analysis (Wieting et al. 2021).
+Jaccard similarity scores (0.1863-0.2558, average: 0.2186) reflect the set over­
+lap of unique words, showing that approximately 18-26% of vocabulary is shared 
+between LEDGE and reference documentation. While this may appear low, it is con­
+1 3
+51 
+Page 22 of 35
+
+--- Physical page 23 ---
+
+Automated Software Engineering (2026) 33:51
+sistent with paraphrased technical content where the same concepts are expressed 
+using varied language (Mussabayev 2024).
+Repository specific performance  Performance variations across repositories reveal 
+interesting patterns:
+	
+●
+Next.js achieves the highest scores across most metrics (BERTScore: 0.8640, 
+Cosine TF-IDF: 0.6564), suggesting LEDGE performs particularly well on large, 
+well documented frameworks with clear architectural patterns.
+	
+●
+Prisma shows strong BERTScore (0.8579) and ROUGE-L (0.2280), indicating 
+good semantic and structural alignment for ORM documentation.
+	
+●
+Turborepo exhibits the lowest BERTScore (0.8350) and ROUGE-L (0.1712), 
+possibly due to monorepo specific documentation conventions that differ from 
+LEDGE’s generation patterns.
+Synthesis  The metric patterns collectively suggest that LEDGE successfully gener­
+ates documentation that is semantically equivalent to human authored references (as 
+evidenced by high BERTScore) while employing different linguistic and structural 
+approaches (as shown by lower ROUGE-L and BLEU). This behavior is desirable 
+for an automated system that leverages dependency graphs LEDGE provides techni­
+cally accurate information grounded in codebase structure, even when its narrative 
+organization differs from conventional documentation.
+The combination of high semantic similarity (BERTScore) with lower surface 
+form similarity (ROUGE-L, BLEU) indicates that LEDGE acts as an effective 
+paraphraser that maintains technical accuracy while potentially offering alternative 
+perspectives informed by dependency relationships. For practical applications, this 
+means LEDGE can supplement existing documentation by providing structurally 
+informed explanations that complement rather than merely replicate human authored 
+content.
+Future improvements could focus on increasing structural alignment (ROUGE-L) 
+while preserving semantic fidelity, potentially through fine-tuning generation strate­
+gies to match common documentation patterns. However, the current performance 
+demonstrates that LEDGE provides valuable, semantically accurate documenta­
+tion that enhances developer understanding through its unique dependency aware 
+approach.
+5.4.4  Comparison with foundational models
+To evaluate LEDGE’s performance relative to standalone large language models, 
+we conducted a comparative analysis against three foundational models: GPT-4 (via 
+ChatGPT), LLaMA-3.1, and Gemma2-9b. Each model was provided with identical 
+query sets and source code context, but without access to the structured dependency 
+graph information that LEDGE leverages. The results, presented in Table 3, reveal 
+nuanced differences in documentation generation capabilities across semantic and 
+lexical dimensions.
+1 3
+Page 23 of 35 
+51
+
+--- Physical page 24 ---
+
+Automated Software Engineering (2026) 33:51
+The BERTScore F1 metrics demonstrate that all foundational models achieve 
+slightly higher semantic alignment than LEDGE, with ChatGPT scoring 0.8691, 
+Gemma 0.8672, and LLaMA 0.8648 compared to LEDGE’s 0.8479. This advantage 
+of approximately 2 percentage points suggests that standalone models may produce 
+documentation that more closely mirrors the semantic patterns of human authored 
+references. However, this difference is marginal and does not indicate a fundamental 
+deficiency in LEDGE’s semantic understanding. Rather, it reflects the fact that foun­
+dational models are trained on vast corpora that likely include similar documentation 
+patterns, enabling them to replicate conventional documentation styles more directly.
+The ROUGE-L F1 scores show similar patterns, with foundational models achiev­
+ing 0.2167 for ChatGPT, 0.2181 for LLaMA, and 0.2144 for Gemma, compared to 
+LEDGE’s 0.2057. These modest differences in structural similarity indicate that while 
+standalone models may organize explanations in ways that more closely follow con­
+ventional documentation sequences, LEDGE’s alternative organizational approach 
+driven by dependency graphs remains within acceptable bounds of structural align­
+ment. The differences are sufficiently small that they likely reflect stylistic variation 
+rather than fundamental structural incoherence.
+Notably, LEDGE demonstrates superior performance in several critical dimen­
+sions. The BLEU score of 0.0447 substantially exceeds those of all foundational 
+models, with ChatGPT at 0.0143, Gemma at 0.0217, and LLaMA at 0.0239. This 
+indicates that LEDGE achieves greater lexical overlap with reference documenta­
+tion at the n-gram level, suggesting that its integration of codebase specific context 
+leads to more precise technical terminology usage. This advantage likely stems from 
+LEDGE’s ability to ground generated text in actual code symbols and relationships 
+extracted from the dependency graph, reducing reliance on generic programming 
+language patterns.
+Similarly, LEDGE achieves the highest Cosine TF-IDF similarity at 0.5237, 
+outperforming ChatGPT at 0.4472, Gemma at 0.4736, and LLaMA at 0.4161. This 
+substantial advantage in term frequency weighting indicates that LEDGE more accu­
+rately captures the domain specific vocabulary present in the reference documenta­
+tion. The dependency graph integration enables LEDGE to prioritize terminology 
+that reflects actual codebase constructs rather than relying solely on general pro­
+gramming vocabulary common in training data. This terminological precision is par­
+ticularly valuable for technical documentation where accurate use of project specific 
+identifiers and concepts is essential.
+The Jaccard similarity results further support this conclusion, with LEDGE scor­
+ing 0.2186 compared to 0.1729 for ChatGPT, 0.1689 for Gemma, and 0.1716 for 
+Model
+BERTScore_F1
+ROUGE-
+L_F1
+BLEU
+Co­
+sine_
+TFIDF
+Jaccard
+LEDGE
+0.8479
+0.2057
+0.0447 0.5237 0.2186
+GPT-4
+0.8691
+0.2167
+0.0143 0.4472 0.1729
+Gem­
+ma2-9b
+0.8672
+0.2144
+0.0217 0.4736 0.1689
+LLaMA-
+3.1
+0.8648
+0.2181
+0.0239 0.4161 0.1716
+Table 3  Performance metrics 
+of models compared against 
+reference documentation. Bold 
+values indicate the best perfor­
+mance per metric.
+ 
+1 3
+51 
+Page 24 of 35
+
+--- Physical page 25 ---
+
+Automated Software Engineering (2026) 33:51
+LLaMA. This indicates that LEDGE shares a larger proportion of unique vocabulary 
+with reference documentation, reinforcing the observation that dependency graph 
+integration improves lexical alignment with actual codebase terminology.
+The comparative results reveal a fundamental trade-off between semantic gener­
+alization and structural grounding. Foundational models excel at producing semanti­
+cally coherent documentation that aligns with conventional patterns learned from 
+broad training data. However, LEDGE’s dependency graph integration provides dis­
+tinct advantages in technical precision and terminological accuracy. By grounding 
+documentation generation in explicit code relationships, LEDGE achieves superior 
+lexical alignment with project specific terminology, as evidenced by higher BLEU, 
+Cosine TF-IDF, and Jaccard scores.
+This trade-off has practical implications for documentation use cases. For sce­
+narios requiring documentation that closely mirrors existing stylistic conventions 
+and general programming patterns, standalone foundational models may be prefer­
+able. However, for technical documentation where accuracy of terminology, precise 
+description of dependencies, and alignment with actual codebase structure are criti­
+cal, LEDGE’s graph enhanced approach provides measurable advantages. The com­
+bination of acceptable semantic alignment with superior lexical precision positions 
+LEDGE as a complementary tool that bridges the gap between generic code under­
+standing and project specific documentation needs.
+Future work could explore hybrid approaches that combine the semantic strengths 
+of foundational models with LEDGE’s structural advantages, potentially achieving 
+both high semantic alignment and enhanced technical precision. Additionally, fine-
+tuning foundational models on dependency graph augmented training data could 
+improve their ability to generate structurally grounded documentation while main­
+taining their semantic capabilities.
+6  Case study and discussions
+6.1  Theoretical implication
+The findings and methodologies presented in this study contribute to the broader theo­
+retical landscape of automated documentation generation and dependency graph uti­
+lization in software engineering. By integrating dependency graphs with LLMs, our 
+approach advances the understanding of how structural relationships in source code 
+influence the generation of meaningful and contextually relevant documentation.
+First, our work extends the theoretical foundation of context aware language mod­
+eling by demonstrating how structured code representations enhance text generation 
+tasks. Traditional models often rely heavily on sequential token based representa­
+tions, which can overlook interdependencies that define code functionality. By incor­
+porating dependency graphs, we introduce a novel paradigm that underscores the 
+importance of structured data in improving AI driven software documentation, align­
+ing with existing research on graph based NLP models and structured knowledge 
+representation.
+1 3
+Page 25 of 35 
+51
+
+--- Physical page 26 ---
+
+Automated Software Engineering (2026) 33:51
+Second, our study contributes to the domain of knowledge representation and 
+retrieval in software engineering. Dependency graphs serve as formalized structures 
+that encapsulate complex relationships within the codebase. Our findings suggest that 
+encoding these relationships improves document coherence and accuracy, reinforc­
+ing theories on structured knowledge representation and validating the role of graph 
+based architectures in enhancing NLP applications for software documentation.
+Furthermore, our research provides theoretical insights into model interpretabil­
+ity and explainability in automated documentation generation. Dependency graphs 
+explicitly capture structural relationships in the code, offering a means to trace the 
+reasoning behind generated documentation (Kanemitsu et al. 2011). This contributes 
+to ongoing discussions on trust and reliability in AI generated content, bridging the 
+gap between automated and human curated documentation processes.
+While our study establishes a solid theoretical foundation, future research could 
+explore additional factors such as the impact of varying graph structures, the scal­
+ability of our approach to larger codebases, and potential hybrid models combining 
+multiple representational techniques. Investigating these aspects would further refine 
+our understanding of structured AI applications in software engineering.
+6.2  Practical implication
+Our study carries notable real world implications, particularly in software develop­
+ment, documentation automation, and AI assisted engineering workflows. By inte­
+grating dependency graphs with large language models, this approach enhances 
+software documentation, making it more structured and contextually relevant. This 
+is particularly valuable for professionals and organizations aiming to streamline 
+knowledge management while minimizing the manual effort traditionally required 
+for documentation.
+One of the most significant advantages of dependency aware documentation is 
+its ability to simplify software maintenance. By offering clearer insights into com­
+plex code structures, it enables developers to navigate intricate dependencies more 
+efficiently, improving overall code comprehension. This, in turn, reduces onboard­
+ing time for new team members and enhances collaboration within development 
+teams. Additionally, embedding automated documentation processes into software 
+development workflows ensures that documentation remains up to date a crucial fac­
+tor in Agile and DevOps environments where code is constantly evolving. Aligning 
+documentation with modern development practices leads to greater efficiency and 
+smoother team interactions.
+Beyond individual projects, this approach has broader implications for industry 
+wide documentation standards. Structured, dependency aware documentation can 
+improve knowledge retention within organizations, mitigating the risks associated 
+with employee turnover and knowledge loss. Enterprises also benefit from improved 
+compliance and transparency, particularly in highly regulated sectors like finance, 
+healthcare, and cybersecurity, where accurate documentation is essential.
+1 3
+51 
+Page 26 of 35
+
+--- Physical page 27 ---
+
+Automated Software Engineering (2026) 33:51
+6.3  Limitations
+One of the primary challenges is the need to develop specialized parsers for each pro­
+gramming language. Since dependency graphs rely on accurately capturing structural 
+relationships within code, they require language specific parsing tools. Given the 
+variety of programming languages in use, building and maintaining these parsers is 
+both labor intensive and time consuming. Differences in syntax, semantics, and pro­
+gramming paradigms introduce additional complexity (Chen et al. 2019). While some 
+languages benefit from well established parsing frameworks (e.g., Tree-sitter), others 
+lack robust support, leading to inconsistencies in dependency graph construction.
+The computational cost associated with generating and processing dependency graphs, 
+particularly for large scale codebases with deeply interconnected components, presents 
+scalability challenges. Graph construction requires parsing entire codebases, computing 
+embeddings for all symbols, and storing complex relationship structures. For reposito­
+ries with tens of thousands of files, this process can be resource intensive. Additionally, 
+GraphRAG retrieval involves graph traversal and vector similarity searches, which may 
+impact performance in scenarios requiring real time documentation generation.
+Our evaluation compares LEDGE against human authored documentation but does 
+not include systematic comparisons with other LLM based documentation tools or 
+frameworks. While this demonstrates LEDGE’s capability to generate contextually 
+aware documentation with semantic alignment comparable to existing documentation, it 
+does not establish relative advantages over alternative automated approaches. Compar­
+ing against tools like GitHub Copilot’s documentation features, standalone LLMs (e.g., 
+GPT-4, Claude), or specialized documentation frameworks (e.g., DocuGen, AutoDoc) 
+would provide clearer insights into the value added by dependency graph integration.
+Although quantitative metrics provide objective measures of similarity, they can­
+not fully capture aspects such as readability, practical utility, effective onboarding, or 
+developer preference. We have not conducted user studies with developers to assess 
+whether LEDGE generated documentation actually improves code comprehension, 
+reduces onboarding time, or enhances maintenance workflows compared to existing 
+documentation or other automated tools. Such an empirical evaluation with practitio­
+ners would provide valuable insight into real world effectiveness.
+While dependency graphs contribute to more structured and coherent documenta­
+tion by capturing code relationships, they cannot fully replicate the depth and contex­
+tual nuance of human authored explanations. Automated techniques may overlook 
+domain specific knowledge, design rationale, historical context, or subtle implications 
+that developers naturally incorporate into documentation. For example, understanding 
+why a particular architectural decision was made, or what trade-offs were considered, 
+requires information beyond structural code analysis. Bridging this gap to ensure gen­
+erated documentation meets developer expectations may require hybrid approaches 
+combining automated generation with human oversight and domain expertise.
+Despite these challenges, our approach establishes a foundation for enhancing 
+software documentation through structured knowledge representation. Future work 
+addressing these limitations through improved parsing techniques, optimization strat­
+egies, comprehensive comparative evaluations, and hybrid human AI documentation 
+workflows could further advance dependency graph based documentation systems.
+1 3
+Page 27 of 35 
+51
+
+--- Physical page 28 ---
+
+Automated Software Engineering (2026) 33:51
+7  Conclusion
+In this study, we present LEDGE, a novel knowledge graph based framework 
+designed to systematically assess and answer software engineering and documenta­
+tion queries with respect to the context available as source code in repositories. Our 
+approach conducts a multi layer architecture comprising of lexical parser analysis 
+alongside dependency graph and GraphRAG to better provide context rich docu­
+mentation and responses. Through both qualitative and quantitative analyses, we 
+highlight the substantial potential of LEDGE in automating software engineering 
+documentation while also uncovering critical shortcomings. The findings underscore 
+the critical need for improving the context awareness and robustness of the documen­
+tation process in software development.
+Appendix A Implementation of LEDGE
+A.1 Typescript code
+The codebase used in this project is a clone of the open source repository available at 
+https://github.com/prisma/prisma. Prisma is a modern database toolkit for TypeScript 
+and Node.js that provides an intuitive and type safe ORM.
+For analysis purposes, the cloned code was inspected for its modular structure and 
+service interactions. The focus was on understanding how Prisma organizes its inter­
+nal logic, manages dependencies, and handles data flow between modules.
+Below is an example code snippet from the project, showcasing the use of Type­
+Script services and decorators.
+A.2 Dependency graph
+The dependency graph in Figure 3 visually represents how various modules in the 
+project depend on one another. Each node represents a module or file, and the directed 
+edges indicate the direction of dependency. Warmer colors (red to orange) are used 
+to signify more central modules – i.e., ones with a higher number of incoming edges, 
+meaning they are more commonly depended upon. These central modules are crucial 
+for the stability and cohesion of the system.
+From the graph:
+	
+●
+Red nodes: Highly central modules, often utilities or shared services.
+	
+●
+Orange nodes: Intermediate modules with both dependencies and dependents.
+	
+●
+Edges: 
+Indicate 
+direct 
+usage 
+or 
+import 
+relationships 
+between 
+modules.Understanding this structure helps in refactoring, debugging, and ensur­
+ing maintainability.
+1 3
+51 
+Page 28 of 35
+
+--- Physical page 29 ---
+
+Automated Software Engineering (2026) 33:51
+A.3 Question and answers
+Fig. 3  Dependency graph for project
+ 
+1 3
+Page 29 of 35 
+51
+
+--- Physical page 30 ---
+
+Automated Software Engineering (2026) 33:51
+1 3
+51 
+Page 30 of 35
+
+--- Physical page 31 ---
+
+Automated Software Engineering (2026) 33:51
+1 3
+Page 31 of 35 
+51
+
+--- Physical page 32 ---
+
+Automated Software Engineering (2026) 33:51
+A.4 Implementation details and system configuration
+A.4.1 Large language model configuration
+LEDGE utilizes GPT-4 (gpt-4-0613) as the core language model for documenta­
+tion generation. The model was accessed via the OpenAI API with the following 
+configuration:
+	
+●
+Temperature: 0.3 (to balance creativity with consistency)
+	
+●
+Max Tokens: 2048 (to accommodate detailed documentation responses)
+	
+●
+Top-p: 0.9 (nucleus sampling for response diversity)
+A.4.2 Graph database configuration
+The dependency graph storage and retrieval utilizes MemGraph 2.11.0, an in-
+memory graph database compatible with Cypher query language. Key configuration 
+parameters:
+	
+●
+Memory Limit: 8GB allocated for graph storage
+	
+●
+Query Timeout: 30 seconds maximum per Cypher query
+	
+●
+Storage Mode: In-memory with periodic snapshots for persistence
+Average query response times across the 50 test queries:
+The end-to-end query response time of approximately 6.4 seconds is acceptable 
+for documentation generation use cases, where accuracy is prioritized over real-time 
+response.
+Author Contributions  Mihir Panchal: Conceptualization, investigation, methodology, experiments, writ­
+ing - original draft and review & editing Arnav Deo: Conceptualization, methodology, experiments, writ­
+ing - original draft and review & editing. Varad Prabhu: Conceptualization, methodology, experiments, 
+writing - original draft and review & editing. Prinkal Doshi: Conceptualization, methodology, experi­
+ments, writing - original draft and review & editing. Chetashri Bhadane: Supervision, Review & Editing. 
+Pranit Bari: Technical Guidance, Review. All authors read and approved the final manuscript.
+Funding  Not applicable.
+Operation
+Average Time (seconds)
+Query embedding
+0.3
+Graph retrieval
+1.2
+Context construction
+0.4
+LLM generation
+4.5
+Total
+6.4
+Table 4  Average query process­
+ing time breakdown
+ 
+1 3
+51 
+Page 32 of 35
+
+--- Physical page 33 ---
+
+Automated Software Engineering (2026) 33:51
+Data Availability  All data and code used in this research are available at ​h​t​t​p​s​:​/​/​g​i​t​h​u​b​.​c​o​m​/​M​i​h​i​r​R​a​j​e​s​h​
+P​a​n​c​h​a​l​/​L​E​D​G​E​.​
+Declarations
+Ethical Approval  Not applicable.
+Informed Consent  Not applicable.
+Conflict of Interest  It is declared that none of the authors have any conflicts of interest concerning the 
+publication of this article.
+Clinical Trial Number  Not applicable.
+Competing interests  The authors declare no competing interests.
+References
+Allamanis, M., Brockschmidt, M., Khademi, M.: Learning to represent programs with graphs. In: Interna­
+tional Conference on Learning Representations (2018). https://openreview.net/forum?id=BJOFETxR-
+Alshahwan, N., Harman, M., Harper, I., Marginean, A., Sengupta, S., Wang, E.: Assured offline llm-based 
+software engineering. In Proceedings of the ACM/IEEE 2nd International Workshop on Interpret­
+ability, Robustness, and Benchmarking in Neural Software Engineering, pp. 7–12 (2024)
+Arora, R., Goel, S., Mittal, R.K.: Using dependency graphs to support collaboration over github: The 
+neo4j graph database approach. In 2016 Ninth International Conference on Contemporary Comput­
+ing (IC3), pp. 1–7 (2016). IEEE
+Bappon, S.D., Mondal, S., Roy, B.: Autogenics: Automated generation of context-aware inline comments 
+for code snippets on programming q&a sites using llm. In 2024 IEEE International Conference on 
+Source Code Analysis and Manipulation (SCAM), pp. 24–35 (2024). IEEE
+Canedo, A., Goyal, P., Huang, D., Pandey, A., Quiros, G.: Arducode: Predictive framework for automation 
+engineering. IEEE Trans. Autom. Sci. Eng. 18(3), 1417–1428 (2020)
+Chen, Q., Hu, H., Liu, Z.: Code summarization with abstract syntax tree. In Neural Information Process­
+ing: 26th International Conference, ICONIP 2019, Sydney, NSW, Australia, December 12–15, 2019, 
+Proceedings, Part V 26, pp. 652–660 (2019). Springer
+Deng, F., Jones, J.A.: Weighted system dependence graph. In: 2012 IEEE Fifth International Conference 
+on Software Testing, Verification and Validation, pp. 380–389 (2012). IEEE
+Edge, D., Trinh, H., Cheng, N., Bradley, J., Chao, A., Mody, A., Truitt, S., Larson, J.: From Local to 
+Global: A Graph RAG Approach to Query-Focused Summarization (2024). arxiv:2404.16130
+Fan, Z., Gao, X., Mirchev, M., Roychoudhury, A., Tan, S.H.: Automated repair of programs from large lan­
+guage models. In: 2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE), 
+pp. 1469–1481 (2023). IEEE
+Gu, A., Jain, N., Li, W.-D., Shetty, M., Shao, Y., Li, Z., Yang, D., Ellis, K., Sen, K., Solar-Lezama, A.: 
+Challenges and paths towards ai for software engineering. arXiv:2503.22625. (2025)
+Hussain, Y., Huang, Z., Zhou, Y., Wang, S.: Codegru: Context-aware deep learning with gated recurrent 
+unit for source code modeling. Inf. Softw. Technol. 125, 106309 (2020)
+Jesse, K., Devanbu, P.T.: Manytypes4typescript: A comprehensive typescript dataset for sequence-based 
+type inference. In: Proceedings of the 19th International Conference on Mining Software Reposito­
+ries, pp. 294–298 (2022)
+Kanemitsu, T., Higo, Y., Kusumoto, S.: A visualization method of program dependency graph for identify­
+ing extract method opportunity. In: Proceedings of the 4th Workshop on Refactoring Tools, pp. 8–14 
+(2011)
+Krinke, J.: Identifying similar code with program dependence graphs. In: Proceedings Eighth Working 
+Conference on Reverse Engineering, pp. 301–309 (2001). IEEE
+1 3
+Page 33 of 35 
+51
+
+--- Physical page 34 ---
+
+Automated Software Engineering (2026) 33:51
+Li, Y., Wang, S., Nguyen, T.N.: Utango: untangling commits with context-aware, graph-based, code change 
+clustering learning model. In: Proceedings of the 30th ACM Joint European Software Engineering 
+Conference and Symposium on the Foundations of Software Engineering, pp. 221–232 (2022)
+Liao, D., Pan, S., Sun, X., Ren, X., Huang, Q., Xing, Z., Jin, H., Li, Q.: A 3-codgen: A repository-level 
+code generation framework for code reuse with local-aware, global-aware, and third-party-library-
+aware. IEEE Trans. Softw. Eng. (2024)
+Lin, C., Ouyang, Z., Zhuang, J., Chen, J., Li, H., Wu, R.: Improving code summarization with block-wise 
+abstract syntax tree splitting. In: 2021 IEEE/ACM 29th International Conference on Program Com­
+prehension (ICPC), pp. 184–195 (2021). IEEE
+Liu, Y., Mechtaev, S., Subotić, P., Roychoudhury, A.: Program repair guided by datalog-defined static 
+analysis. In Proceedings of the 31st ACM Joint European Software Engineering Conference and 
+Symposium on the Foundations of Software Engineering, pp. 1216–1228 (2023)
+Liu, W., Yu, A., Zan, D., Shen, B., Zhang, W., Zhao, H., Jin, Z., Wang, Q.: GraphCoder: Enhancing Repos­
+itory-Level Code Completion via Code Context Graph-based Retrieval and Language Model (2024). 
+arxiv:2406.07003
+Mandli, A.R., Rajput, S., Sharma, T.: Comet: Generating commit messages using delta graph context 
+representation. J. Syst. Softw. 222, 112307 (2025)
+McBurney, P.W., McMillan, C.: Automatic documentation generation via source code summarization of 
+method context. In: Proceedings of the 22nd International Conference on Program Comprehension, 
+pp. 279–290 (2014)
+Mechtaev, S., Yi, J., Roychoudhury, A.: Angelix: Scalable multiline program patch synthesis via symbolic 
+analysis. In: Proceedings of the 38th International Conference on Software Engineering, pp. 691–701 
+(2016)
+Mussabayev, R.: Wrdscore: New metric for evaluation of natural language generation models. In: 2024 
+20th International Asian School-Seminar on Optimization Problems of Complex Systems (OPCS), 
+pp. 20–23 (2024). IEEE
+Nasirloo, H., Azimzadeh, F.: Semantic code clone detection using abstract memory states and program 
+dependency graphs. In: 2018 4th International Conference on Web Research (ICWR), pp. 19–27 
+(2018). IEEE
+Naveed, H., Khan, A.U., Qiu, S., Saqib, M., Anwar, S., Usman, M., Akhtar, N., Barnes, N., Mian, A.: A 
+comprehensive overview of large language models. ACM Trans. Intell. Syst. Technol. (2023)
+Nguyen, H.D.T., Qi, D., Roychoudhury, A., Chandra, S.: Semfix: Program repair via semantic analysis. 
+In: 2013 35th International Conference on Software Engineering (ICSE), pp. 772–781 (2013). IEEE
+Niu, C., Li, C., Ng, V., Ge, J., Huang, L., Luo, B.: Passsum: Leveraging paths of abstract syntax trees and 
+self-supervision for code summarization. J. Softw. Evol. Process. 36(6), 2620 (2024)
+Paul, D.G., Zhu, H., Bayley, I.: Benchmarks and metrics for evaluations of code generation: A critical 
+review. In: 2024 IEEE International Conference on Artificial Intelligence Testing (AITest), pp. 87–94 
+(2024). IEEE
+Peng, B., Zhu, Y., Liu, Y., Bo, X., Shi, H., Hong, C., Zhang, Y., Tang, S.: Graph Retrieval-Augmented 
+Generation: A Survey (2024). arxiv:2408.08921
+Rai, S., Belwal, R.C., Gupta, A.: A review on source code documentation. ACM Trans. Intell. Syst. Tech­
+nol. (TIST) 13(5), 1–44 (2022)
+Romanov, V., Ivanov, V., Succi, G., et al.: Representing programs with dependency and function call 
+graphs for learning hierarchical embeddings. In: Proceedings of the 22nd International Conference 
+on Enterprise Information Systems (ICEIS), vol. 2, pp. 360–366 (2020). SciTePress
+Ruan, H., Zhang, Y., Roychoudhury, A.: Specrover: Code intent extraction via llms. arXiv:2408.02232. 
+(2024)
+Song, Y., Gao, X., Li, W., Chin, W.-N., Roychoudhury, A.: Provenfix: Temporal property-guided program 
+repair. Proc. ACM Softw. Eng. 1(FSE), 226–248 (2024)
+Song, J., Zhang, Z., Tang, Z., Feng, S., Gu, Y.: Improving code summarization with tree transformer 
+enhanced by position-related syntax complement. IEEE Trans. Artif. Intell. (2024)
+Su, C.-Y., Bansal, A., Huang, Y., Li, T.J.-J., McMillan, C.: Context-aware Code Summary Generation 
+(2024). arxiv:2408.09006
+Tang, Z., Li, C., Ge, J., Shen, X., Zhu, Z., Luo, B.: Ast-transformer: Encoding abstract syntax trees effi­
+ciently for code summarization. In: 2021 36th IEEE/ACM International Conference on Automated 
+Software Engineering (ASE), pp. 1193–1195 (2021). IEEE
+1 3
+51 
+Page 34 of 35
+
+--- Physical page 35 ---
+
+Automated Software Engineering (2026) 33:51
+Tang, Z., Shen, X., Li, C., Ge, J., Huang, L., Zhu, Z., Luo, B.: Ast-trans: Code summarization with efficient 
+tree-structured attention. In: Proceedings of the 44th International Conference on Software Engineer­
+ing, pp. 150–162 (2022)
+Wang, D., Ma, Z., Nourbakhsh, A., Gu, K., Shah, S.: Docgraphlm: documental graph language model 
+for information extraction. In: Proceedings of the 46th International ACM SIGIR Conference on 
+Research and Development in Information Retrieval, pp. 1944–1948 (2023)
+Wang, Y., Shi, E., Du, L., Yang, X., Hu, Y., Wang, Y., Guo, D., Han, S., Zhang, H., Zhang, D.: Context-
+aware code summarization with multi-relational graph neural network. Autom. Softw. Eng. 32(1) 
+(2025). https://doi.org/10.1007/s10515-025-00490-z
+Wieting, J., Gimpel, K., Neubig, G., Berg-Kirkpatrick, T.: Paraphrastic representations at scale. 
+arXiv:2104.15114. (2021)
+Yang, C., Liu, J., Xu, B., Treude, C., Lyu, Y., He, J., Li, M., Lo, D.: APIDocBooster: An Extract-Then-
+Abstract Framework Leveraging Large Language Models for Augmenting API Documentation 
+(2024). arxiv:2312.10934
+Yang, D., Simoulin, A., Qian, X., Liu, X., Cao, Y., Teng, Z., Yang, G.: Docagent: A multi-agent system for 
+automated code documentation generation. arXiv:2504.08725. (2025)
+Zhang, T., Kishore, V., Wu, F., Weinberger, K.Q., Artzi, Y.: Bertscore: Evaluating text generation with bert. 
+arXiv:1904.09675. (2019)
+Zhang, Z., Liu, L., Chang, J., Wang, L., Liao, L.: Commit classification via diff-code gcn based on system 
+dependency graph. In: 2023 IEEE 23rd International Conference on Software Quality, Reliability, 
+and Security (QRS), pp. 476–487 (2023). IEEE
+Zhang, Y., Ruan, H., Fan, Z., Roychoudhury, A.: Autocoderover: Autonomous program improvement. In: 
+Proceedings of the 33rd ACM SIGSOFT International Symposium on Software Testing and Analysis, 
+pp. 1592–1604 (2024)
+Publisher's Note  Springer Nature remains neutral with regard to jurisdictional claims in published maps 
+and institutional affiliations.
+Springer Nature or its licensor (e.g. a society or other partner) holds exclusive rights to this article under 
+a publishing agreement with the author(s) or other rightsholder(s); author self-archiving of the accepted 
+manuscript version of this article is solely governed by the terms of such publishing agreement and appli­
+cable law.
+Authors and Affiliations
+Mihir Panchal1 · Arnav Deo1 · Varad Prabhu1 · Prinkal Doshi1 · 
+Chetashri Bhadane1 · Pranit Bari1
+	
+ Mihir Panchal
+mihirpanchal5400@gmail.com
+Arnav Deo
+arnav.nitin.deo@gmail.com
+Varad Prabhu
+varadprabhu111@gmail.com
+Prinkal Doshi
+prinkaldoshi@gmail.com
+Chetashri Bhadane
+chetashri.bhadane@djsce.ac.in
+Pranit Bari
+pranit.bari@djsce.ac.in
+1	
+Computer Engineering, Dwarkadas J. Sanghvi College of Engineering, Mumbai, India
+1 3
+Page 35 of 35 
+51

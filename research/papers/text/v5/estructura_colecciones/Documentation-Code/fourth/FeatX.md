@@ -1,6 +1,8 @@
 # FeatX: Editing Software by Editing Features for Repository-Level Code Evolution
 
-- source_pdf: ../../../../../pdf/Documentation-Code/fourth/FeatX.pdf
+- source_pdf: ../../../../../pdf/Documentation%20Generation/java/funcional/featX.pdf
+- extracted_text: ./FeatX.txt
+- page_images: ../../../../../images/v5/estructura_colecciones/Documentation-Code/fourth/FeatX/
 - extraction_tool: PyMuPDF
 - extraction_date: 2026-11-24
 - status: automatic-text-extraction; not manually verified

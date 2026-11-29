@@ -1,6 +1,8 @@
 # RepoMind
 
-- source_pdf: ../../../../../pdf/Same%20Solution/primary/RepoMind.pdf
+- source_pdf: ../../../../../pdf/Documentation%20Generation/python/tecnica/RepoMind.pdf
+- extracted_text: ./RepoMind.txt
+- page_images: ../../../../../images/v5/estructura_colecciones/Same%20Solution/primary/RepoMind/
 - extraction_tool: pdfplumber
 - extraction_date: 2026-11-24
 - status: automatic-text-extraction; not manually verified
