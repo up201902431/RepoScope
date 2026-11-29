@@ -8,5 +8,5 @@
 - **Relevance:** Useful precedent for generating feature-oriented repository documentation with code trace links. It does not retrieve/select documents for a requirement over recovered APIs or test whether documentation improves code generation (interpretation based on RepoSummary, local PDF, §§3–5, pp. 6–17).
 - **Caveats:** Java-only implementation; three repository datasets; LLM-judge/prompt dependence; human coverage comparison limited to two repositories (RepoSummary, local PDF, §§4, 6, pp. 9–13, 18–19). Results are paper-reported, not reproduced here.
 - **Coverage/localizers:** Analytical reading focused on §§1, 3–6 and evaluation tables; PDF pages 2–19. The paper has 22 physical pages; references and related work were not exhaustively reviewed.
-- **Source:** [arXiv record](https://arxiv.org/abs/2510.11039v1) · local PDF [`repoSummary.pdf`](../../../../../pdf/Documentation-Code/fourth/repoSummary.pdf).
+- **Source:** [arXiv record](https://arxiv.org/abs/2510.11039v1). The local PDF and full-text extraction are not included in this commit.
 - **Visual:** Original pipeline schematic: [pipeline.png](../../../../../images/v5/estructura_colecciones/Documentation-Code/fourth/repoSummary/pipeline.png) · [vector version](../../../../../images/v5/estructura_colecciones/Documentation-Code/fourth/repoSummary/pipeline.svg).

@@ -7,4 +7,4 @@
 - **Relación con tesis:** referente de documentación global; no implementa por sí solo selección requisito→documento→API ni prueba mejora en generación de código.
 - **Evidencia:** abstract, p. física 1; Fig. 1 y §3, pp. 2, 4–6; §§4–6, pp. 5–12.
 - **Cobertura:** secciones centrales; apéndices y primera fecha pública pendientes.
-- **Fuente:** [nota de lectura](../../../../text/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.md) · [arXiv:2510.24428v6](https://arxiv.org/abs/2510.24428v6) (PDF local no incluido en el commit) · [diagrama analítico](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.svg).
+- **Fuente:** [nota de lectura](../../../../text/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.md) · [arXiv:2510.24428v6](https://arxiv.org/abs/2510.24428v6) · [diagrama analítico](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.svg). PDF, extracción completa e imágenes de páginas no incluidos en este commit.

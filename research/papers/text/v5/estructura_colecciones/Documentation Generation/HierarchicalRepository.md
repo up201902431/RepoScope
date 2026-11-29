@@ -3,9 +3,9 @@
 - **Título:** *Hierarchical Repository-Level Code Summarization for Business Applications Using Local LLMs*
 - **Autores:** Nilesh Dhulshette, Sapan Shah y Vinay Kulkarni.
 - **Versión local:** arXiv:2501.07857v1, 14 de enero de 2025.
-- **Versión local analizada:** PDF de 9 páginas físicas, no incluido en el commit; [arXiv:2501.07857v1](https://arxiv.org/abs/2501.07857v1).
+- **Versión local analizada:** PDF local de 9 páginas físicas; no se incluye en este commit. [arXiv:2501.07857v1](https://arxiv.org/abs/2501.07857v1).
 - **Cobertura:** lectura analítica del texto extraído de método y evaluación (pp. físicas 1–7); referencias y página final no revisadas en detalle. No se inspeccionó visualmente cada página.
-- **Imagen:** [diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.svg), síntesis propia.
+- **Artefactos locales:** la extracción completa y las páginas PNG permanecen en el workspace y no se incluyen en este commit. [Diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.svg), síntesis propia.
 
 > Nota de investigación resumida; no es una transcripción del artículo.
 

@@ -3,9 +3,9 @@
 - **Título:** *Repoxray: A Retrieval-Augmented Framework for Semantic Analysis and Repository-Level Understanding of Software Codebases*
 - **Autores:** Hrishita Gohain, Nidhi Pote, Manasi Rugle y Shehnaz Siddique.
 - **Publicación indicada por el PDF:** *International Journal of Advanced Research in Science, Communication and Technology*, vol. 6, n.º 3, noviembre de 2026; DOI 10.48175/IJARSCT-40821.
-- **Versión local analizada:** PDF de 10 páginas físicas (paginación impresa 172–181), no incluido en el commit; [DOI 10.48175/IJARSCT-40821](https://doi.org/10.48175/IJARSCT-40821).
+- **Versión local analizada:** PDF local de 10 páginas físicas (paginación impresa 172–181); no se incluye en este commit. [DOI 10.48175/IJARSCT-40821](https://doi.org/10.48175/IJARSCT-40821).
 - **Cobertura:** lectura analítica del texto extraído, centrada en §§III–VIII y resultados (pp. físicas 3–9). No se verificó el registro bibliográfico fuera del PDF ni se inspeccionó visualmente cada página.
-- **Imagen:** [diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/RepoXray.svg), síntesis propia.
+- **Artefactos locales:** la extracción completa y las páginas PNG permanecen en el workspace y no se incluyen en este commit. [Diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/RepoXray.svg), síntesis propia.
 
 > Nota de investigación resumida; no es una transcripción del artículo.
 

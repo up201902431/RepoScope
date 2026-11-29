@@ -5,7 +5,7 @@
 - **Título:** *RMGenie: An LLM-Based Agent Framework for Open Source Software README Generation*.
 - **Autores:** Xing Cui, Jingzheng Wu, Zhiyuan Li, Tianyue Luo y Xiang Ling.
 - **Año/venue:** ICSME 2025, pp. 505–516.
-- **Fuente original:** Markdown `research/papers/text/v5/estructura_colecciones/Documentation Generation/RMGenie.md`; PDF `research/papers/pdf/Documentation Generation/RMGenie.pdf`.
+- **Fuente original:** edición local revisada; PDF y extracción completa no incluidos en este commit.
 - **Procedencia/cobertura:** lectura íntegra de las 12 páginas extraídas. Extracción PyMuPDF no verificada visualmente.
 - **Grupo/etiquetas:** `Documentation Generation`; ubicación anterior: `Documentation-Code/secondary`.
 

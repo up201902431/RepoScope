@@ -7,4 +7,4 @@
 - **Relación con tesis:** antecedente de resúmenes derivados del código y generación jerárquica; mantener separado de documentación enlazada a APIs.
 - **Evidencia:** §§I–III, pp. físicas 1–4; §IV, p. 5; §V, Tablas III–VII, pp. 6–7.
 - **Cobertura:** método y resultados analizados; referencias y metadatos formales pendientes.
-- **Fuente:** [nota de lectura](../../../../text/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.md) · [arXiv:2501.07857v1](https://arxiv.org/abs/2501.07857v1) (PDF local no incluido en el commit) · [diagrama analítico](../../../../images/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.svg).
+- **Fuente:** [nota de lectura](../../../../text/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.md) · [arXiv:2501.07857v1](https://arxiv.org/abs/2501.07857v1) · [diagrama analítico](../../../../images/v5/estructura_colecciones/Documentation%20Generation/HierarchicalRepository.svg). PDF, extracción completa e imágenes de páginas no incluidos en este commit.

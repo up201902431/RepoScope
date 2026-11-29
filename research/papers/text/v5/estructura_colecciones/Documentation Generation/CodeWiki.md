@@ -3,9 +3,9 @@
 - **Título:** *CodeWiki: Evaluating AI’s Ability to Generate Holistic Documentation for Large-Scale Codebases*
 - **Autores:** Anh Nguyen Hoang, Minh Le-Anh, Bach Le y Nghi D. Q. Bui.
 - **Versión local:** arXiv:2510.24428v6, 4 de abril de 2026. La fecha de primera versión pública no se verificó aquí.
-- **Versión local analizada:** PDF de 24 páginas físicas, no incluido en el commit; [arXiv:2510.24428v6](https://arxiv.org/abs/2510.24428v6).
+- **Versión local analizada:** PDF local de 24 páginas físicas; no se incluye en este commit. [arXiv:2510.24428v6](https://arxiv.org/abs/2510.24428v6).
 - **Cobertura:** análisis de las secciones de planteamiento, arquitectura, evaluación, conclusión y límites (pp. físicas 1–12); apéndices no revisados íntegramente. No se inspeccionó visualmente cada página.
-- **Imagen:** [diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.svg), síntesis propia del método.
+- **Artefactos locales:** la extracción completa y las páginas PNG permanecen en el workspace y no se incluyen en este commit. [Diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeWiki.svg), síntesis propia.
 
 > Nota de investigación resumida; no es una transcripción del artículo.
 

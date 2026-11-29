@@ -3,9 +3,9 @@
 - **Título:** *Standards-Guided and Dependency-Aware Code-Level Documentation Generation*
 - **Autores:** Tingxu Han, Wei Song, Ziming Li, Yuchen Chen, Weisong Sun, Zhenpeng Chen, Chunrong Fang, Zhenyu Chen y Yang Liu.
 - **Versión local:** arXiv:2610.27634v1, fechada 20 de octubre de 2026.
-- **Versión local analizada:** PDF de 14 páginas físicas, no incluido en el commit; [registro arXiv:2610.27634v1](https://arxiv.org/abs/2610.27634v1).
+- **Versión local analizada:** PDF local de 14 páginas físicas; no se incluye en este commit. [Registro arXiv:2610.27634v1](https://arxiv.org/abs/2610.27634v1).
 - **Cobertura:** revisión analítica del texto extraído, con foco en §§2–5 y el apéndice (pp. físicas 2–11, 13–14). No se inspeccionó visualmente cada página.
-- **Imagen:** [diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeDoc.svg). Es una síntesis nueva, no una copia de la figura del paper.
+- **Artefactos locales:** la extracción completa y las páginas PNG permanecen en el workspace y no se incluyen en este commit. [Diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/CodeDoc.svg), síntesis propia.
 
 > Nota de investigación resumida; no es una transcripción del artículo.
 

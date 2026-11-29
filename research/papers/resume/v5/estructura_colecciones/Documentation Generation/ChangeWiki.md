@@ -8,7 +8,7 @@
 - ubicación actual: Documentation Generation; ubicación anterior: Related/primary/time traversal
 - DOI: `10.1145/3832783.3834436`
 - fuente: PDF 13 páginas, extracción pdfplumber e imágenes locales
-- PDF/texto: `research/papers/pdf/Documentation Generation/ChangeWiki.pdf`; `research/papers/text/v5/estructura_colecciones/Documentation Generation/ChangeWiki.md`
+- Fuente bibliográfica: DOI [10.1145/3832783.3834436](https://doi.org/10.1145/3832783.3834436). El PDF y la extracción completa permanecen locales y no se incluyen en este commit.
 - imágenes: `research/papers/images/v5/estructura_colecciones/Documentation Generation/ChangeWiki/`
 - cobertura: texto íntegro; páginas seleccionadas 1, 2, 4, 6, 8–11 cotejadas visualmente
 

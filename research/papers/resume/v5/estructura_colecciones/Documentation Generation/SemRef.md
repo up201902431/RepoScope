@@ -7,4 +7,4 @@
 - **Relación con tesis:** candidato de la línea arquitectónica del pipeline, separado de documentación global o documentación de APIs.
 - **Evidencia:** §1, p. física 1; §3, pp. 3–6; §4, Tablas 2–3, pp. 7–8; §5.1, p. 11.
 - **Cobertura:** método y resultados analizados; sin ejecución ni verificación de artefactos.
-- **Fuente:** [nota de lectura](../../../../text/v5/estructura_colecciones/Documentation%20Generation/SemRef.md) · [PDF](../../../../pdf/Documentation%20Generation/SemRef.pdf) · [diagrama analítico](../../../../images/v5/estructura_colecciones/Documentation%20Generation/SemRef.svg).
+- **Fuente:** [nota de lectura existente](../../../../text/v5/estructura_colecciones/Documentation%20Generation/SemRef.md); el PDF no está disponible en la carpeta actual y la nota no se ha actualizado desde esa fuente. [Diagrama analítico conservado](../../../../images/v5/estructura_colecciones/Documentation%20Generation/SemRef.svg).

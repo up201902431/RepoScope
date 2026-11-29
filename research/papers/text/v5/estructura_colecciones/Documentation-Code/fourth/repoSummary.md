@@ -7,7 +7,7 @@
 - **Year/version:** 2025; arXiv version 1, submitted 13 October 2025 (arXiv record).
 - **Venue:** Not verified. The local PDF retains conference and DOI placeholders.
 - **DOI:** 10.48550/arXiv.2510.11039 (arXiv-issued DOI).
-- **Source:** [arXiv record](https://arxiv.org/abs/2510.11039v1); local PDF [`repoSummary.pdf`](../../../../../pdf/Documentation-Code/fourth/repoSummary.pdf).
+- **Source:** [arXiv record](https://arxiv.org/abs/2510.11039v1). The local PDF, full-text extraction, and rendered page images are not included in this commit.
 - **Group/tags:** `Documentation-Code/fourth` (existing placement; not reclassified).
 - **Coverage:** Analytical reading of the introduction, approach, evaluation, results, discussion, and conclusion; related work and references were not exhaustively reviewed. The PDF has 22 physical pages. Text extraction was used for analysis; figures were not all visually checked.
 - **Rights note:** The arXiv record links to its [non-exclusive distribution license](https://arxiv.org/licenses/nonexclusive-distrib/1.0/). This file is an original research note, not a full-text transcription.

@@ -5,7 +5,7 @@
 - **Título:** *RepoMind: Enhancing Repository-Level Code Generation via LLM Reasoning over Structured Repository Documentation*.
 - **Autores:** Songwen Gong, Mengzhen Wang, Jiexin Wang y Yi Cai.
 - **Año/venue:** ICPC ’26, 12–13-abr-2026. DOI `10.1145/3794763.3794823`. PDF de 12 páginas, impresas 355–366.
-- **Fuente original:** `research/papers/text/v5/estructura_colecciones/Same Solution/primary/RepoMind.md`; PDF: `research/papers/pdf/Same Solution/primary/RepoMind.pdf`.
+- **Fuente original:** DOI [10.1145/3794763.3794823](https://doi.org/10.1145/3794763.3794823). PDF local y extracción completa no incluidos en este commit.
 - **Procedencia/cobertura:** lectura íntegra del Markdown declarada por el especialista; portada y rasters de páginas físicas 7–9 revisados. PDF completo no inspeccionado visualmente. Extracción automática local.
 - **Grupo/etiquetas:** se conserva `Same Solution/primary`, sin afirmar aprobación formal.
 

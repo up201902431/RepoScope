@@ -5,7 +5,7 @@
 - **Título:** *FeatX: Editing Software by Editing Features for Repository-Level Code Evolution*.
 - **Autores:** Xutian Li, Yifeng Zhu, Xianlin Zhao, Yanzhen Zou, Lu Zhang y Bing Xie.
 - **Año/venue:** ASE ’26; arXiv 2606.31206; 4 páginas.
-- **Fuente original:** Markdown `.../fourth/FeatX.md`; PDF `.../pdf/Documentation-Code/fourth/FeatX.pdf`.
+- **Fuente original:** arXiv:2606.31206 (PDF local y extracción completa no incluidos en este commit).
 - **Procedencia/cobertura:** lectura íntegra de las 4 páginas extraídas. Extracción PyMuPDF no verificada visualmente.
 - **Grupo/etiquetas:** `Documentation-Code/fourth`.
 

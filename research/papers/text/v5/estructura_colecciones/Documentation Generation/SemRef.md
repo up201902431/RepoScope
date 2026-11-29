@@ -3,7 +3,7 @@
 - **Título:** *Semantic-Enhanced Automatic Refinement of Architecture Recovery Results Using LLMs*
 - **Autores:** Yiran Zhang, Chengwei Liu, Yuqiang Sun, Zhengzi Xu, Weisong Sun, Wenke Li, Wuxia Jin y Yang Liu.
 - **Publicación/versión local:** ICSE ’26 (12–18 de abril de 2026); arXiv:2607.23774v1, 26 de julio de 2026. La fecha de versión arXiv es posterior a las fechas de la conferencia y se registra por separado.
-- **PDF:** [`SemRef.pdf`](../../../../pdf/Documentation%20Generation/SemRef.pdf), 13 páginas físicas.
+- **Fuente local:** el PDF no está disponible en la carpeta actual; esta nota previa no se ha cotejado ni actualizado desde el PDF fuente en esta tarea.
 - **Cobertura:** lectura analítica del método, resultados y discusión (pp. físicas 1–11); referencias no revisadas en detalle. No se inspeccionó visualmente cada página.
 - **Imagen:** [diagrama analítico del flujo](../../../../images/v5/estructura_colecciones/Documentation%20Generation/SemRef.svg), síntesis propia.
 
